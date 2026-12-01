@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>iFOUND — Welcome</title>
+    <link rel="stylesheet" href="home.css">
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const name = localStorage.getItem("iFoundUserName");
+
+            if (name) {
+                document.getElementById("welcome-title").textContent =
+                    "Welcome to iFOUND, " + name + "!";
+            }
+        });
+    </script>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="top-nav">
+    <div class="nav-logo">iFOUND</div>
+
+    <ul class="nav-links">
+        <li><a href="recent-found.html">Recent Posts</a></li>
+        <li><a href="recent-lost.html">Report Lost</a></li>
+        <li><a href="recent-found.html">Report Found</a></li>
+        <li><a href="#">Activity</a></li>
+        <li><a href="#">Messaging</a></li>
+    </ul>
+
+    <div class="nav-right">
+        <button class="help-btn">Help</button>
+        <button class="logout-btn">Log Out</button>
+    </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="welcome-section">
+    <div class="overlay"></div>
+
+    <div class="content-box">
+        <h1 id="welcome-title">Welcome to iFOUND!</h1>
+        <p class="subtext">A smart way to report and find lost items in public spaces.</p>
+
+        <div class="btn-group">
+            <a href="report-lost.html" class="big-btn lost-btn">Report Lost Item</a>
+            <a href="report-found.html" class="big-btn found-btn">Report Found Item</a>
+        </div>
+        
+</section>
+
+</body>
+</html>

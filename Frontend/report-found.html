@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Report Found Item — iFOUND</title>
+    <link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Report Found Item</h2>
+    <p class="subtitle">Please fill in the details below</p>
+
+    <form id="foundForm">
+
+        <label>Item Name</label>
+        <input type="text" placeholder="e.g., Wallet, Phone, Bag" required>
+
+        <label>When did you find it?</label>
+        <input type="date" required>
+
+        <label>Where did you find it?</label>
+        <input type="text" placeholder="Station / Location" required>
+
+        <label>Description</label>
+        <textarea placeholder="Describe the found item..." required></textarea>
+
+        <label>Upload Picture</label>
+        <input type="file" accept="image/*">
+
+        <label>Your Full Name</label>
+        <input type="text" placeholder="Your name" required>
+
+        <label>Contact Number</label>
+        <input type="tel" placeholder="+123 456 789" required>
+
+        <button class="submit-btn">Submit Found Report</button>
+
+    </form>
+</div>
+<script>
+    document.getElementById("foundForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+    
+        const formData = new FormData(this);
+    
+        const response = await fetch("http://localhost:3000/found", {
+            method: "POST",
+            body: formData
+        });
+    
+        const data = await response.json();
+    
+        alert("Found item reported successfully!");
+        window.location.href = "recent-found.html";
+    });
+    </script>
+    
+</body>
+</html>

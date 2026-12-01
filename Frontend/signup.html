@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sign Up — iFOUND</title>
+    <link rel="stylesheet" href="auth.css">
+
+    <script>
+        function saveNameAndGoHome(event) {
+            event.preventDefault();
+
+            // Берём имя из input
+            const name = document.getElementById("fullname").value;
+
+            // Сохраняем имя
+            localStorage.setItem("iFoundUserName", name);
+
+            // Переход на главную
+            window.location.href = "home.html";
+        }
+    </script>
+</head>
+<body class="auth-bg">
+
+<div class="auth-container">
+    <h2>Create Account</h2>
+    <p class="subtitle">Join the iFOUND system</p>
+
+    <form onsubmit="saveNameAndGoHome(event)">
+        <label>Full Name</label>
+        <input id="fullname" type="text" placeholder="Your full name" required>
+
+        <label>Email</label>
+        <input type="email" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" placeholder="Create a password" required>
+
+        <button class="auth-btn" type="submit">Sign Up</button>
+    </form>
+
+    <p class="small-text">
+        Already have an account?
+        <a href="login.html">Log In</a>
+    </p>
+</div>
+
+</body>
+</html>
