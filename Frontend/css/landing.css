@@ -1,0 +1,242 @@
+/* =========================================
+   Landing page (index.html)
+   ========================================= */
+
+/* ----- Navbar ----- */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 60px;
+    background: #6e0d9c;
+    color: white;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    align-items: center;
+}
+
+.nav-links li {
+    margin-left: 25px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+}
+
+.signup-btn {
+    background: white;
+    color: #6e0d9c !important;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+/* ----- Hero (full-screen photo with purple overlay) ----- */
+.hero {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 90vh;
+    padding: 100px 60px;
+    color: white;
+    background: url("../assets/images/landing-hero.jpg") no-repeat center center / cover;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        rgba(122, 0, 154, 0.55),   /* purple */
+        rgba(209, 42, 255, 0.55)   /* pink */
+    );
+    backdrop-filter: brightness(0.9);
+    z-index: 0;
+}
+
+.hero-center {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-center h1 {
+    font-size: 60px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.hero-center p {
+    font-size: 20px;
+    margin-bottom: 40px;
+}
+
+.hero-btn {
+    display: inline-block;
+    padding: 15px 35px;
+    border-radius: 30px;
+    background: white;
+    color: var(--purple);
+    font-size: 20px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* ----- Features ----- */
+.features-section {
+    text-align: center;
+    padding: 70px 20px;
+    background: white;
+}
+
+.features-section h2 {
+    font-size: 36px;
+    margin-bottom: 40px;
+    color: var(--purple);
+}
+
+.features-container {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.feature-box {
+    width: 280px;
+    background: #f3d1fa;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 0 15px rgba(160, 0, 200, 0.1);
+    transition: 0.3s;
+}
+
+.feature-box:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 20px rgba(160, 0, 200, 0.2);
+}
+
+.feature-box h3 {
+    margin-top: 15px;
+    color: var(--purple-dark);
+}
+
+.feature-box p {
+    font-size: 15px;
+    color: #4b0060;
+    margin-top: 8px;
+}
+
+.icon {
+    width: 80px;
+}
+
+/* ----- About (image + text) ----- */
+.about-section-image {
+    padding: 80px 60px;
+    background: #f7f7fb;
+}
+
+.about-container {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.about-img img {
+    width: 450px;
+    max-width: 100%;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(150, 0, 180, 0.15);
+}
+
+.about-text {
+    flex: 1;
+}
+
+.about-text h2 {
+    font-size: 36px;
+    color: var(--purple);
+    margin-bottom: 20px;
+}
+
+.about-text p {
+    font-size: 17px;
+    color: #444;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+/* ----- Why choose iFOUND ----- */
+.why-section {
+    padding: 70px 20px;
+    background: white;
+    text-align: center;
+}
+
+.why-section h2 {
+    font-size: 32px;
+    color: var(--purple);
+    margin-bottom: 40px;
+}
+
+.why-container {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.why-box {
+    width: 280px;
+    background: #fdfdfd;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.08);
+    transition: 0.3s;
+}
+
+.why-box:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 25px rgba(150, 0, 150, 0.15);
+}
+
+.why-icon {
+    width: 50px;
+    margin-bottom: 15px;
+}
+
+.why-box h3 {
+    color: var(--purple-dark);
+    margin-bottom: 10px;
+}
+
+.why-box p {
+    color: #555;
+    line-height: 1.6;
+}
+
+/* ----- Scroll animation (see js/landing.js) ----- */
+.reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s ease;
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}

@@ -1,0 +1,10 @@
+# Dependencies (reinstall with `npm install`)
+node_modules/
+
+# Created by Backend/server.js at runtime (user uploads + saved reports)
+Backend/uploads/
+Backend/data/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db

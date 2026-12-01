@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>iFOUND</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/landing.css">
+    <script src="js/landing.js" defer></script>
 </head>
 <body>
 
@@ -14,71 +17,66 @@
         <li><a href="#features">Features</a></li>
         <li><a href="#why">Benefits</a></li>
         <li><a href="#about">About Us</a></li>
-        <li><a href="login.html">Login</a></li>
-        <li><a href="signup.html" class="signup-btn">Sign Up</a></li>
+        <li><a href="pages/login.html">Login</a></li>
+        <li><a href="pages/signup.html" class="signup-btn">Sign Up</a></li>
     </ul>
 </nav>
 
-<!-- HERO SECTION -->
-<section class="hero new-hero">
-  <div class="hero-center">
-      <h1>Welcome to iFOUND</h1>
-      <p>Find lost and found items easily in public stations.</p>
-      <a href="#features" class="hero-btn">Get Started</a>
-  </div>
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-center">
+        <h1>Welcome to iFOUND</h1>
+        <p>Find lost and found items easily in public stations.</p>
+        <a href="#features" class="hero-btn">Get Started</a>
+    </div>
 </section>
 
-
-<!-- FEATURES SECTION -->
+<!-- FEATURES -->
 <section id="features" class="features-section reveal">
     <h2>Our Features</h2>
 
     <div class="features-container">
-
         <div class="feature-box reveal">
-            <img src="search.svg" class="icon">
+            <img src="assets/icons/search.svg" class="icon" alt="">
             <h3>Search Lost Items</h3>
             <p>Quickly look through all items found in public places.</p>
         </div>
 
         <div class="feature-box reveal">
-            <img src="lost.svg" class="icon">
+            <img src="assets/icons/lost.svg" class="icon" alt="">
             <h3>Report Lost Items</h3>
             <p>Submit your lost item so others can help find it.</p>
         </div>
 
         <div class="feature-box reveal">
-            <img src="found.svg" class="icon">
+            <img src="assets/icons/found.svg" class="icon" alt="">
             <h3>Report Found Items</h3>
             <p>Found something? Report it in seconds.</p>
         </div>
-
     </div>
 </section>
 
-<!-- ABOUT SECTION WITH IMAGE -->
+<!-- ABOUT -->
 <section id="about" class="about-section-image reveal">
     <div class="about-container">
-
         <div class="about-img">
-            <img src="station.png" alt="Station Illustration">
+            <img src="assets/images/station.jpg" alt="Train station">
         </div>
 
         <div class="about-text">
             <h2>About iFOUND</h2>
             <p>
-                iFOUND is a smart Lost & Found platform created for busy public environments such as 
-                train stations, metro stations, airports, and bus terminals. Every day, people lose 
-                important items — wallets, cards, phones, bags — and others find them but have no way 
+                iFOUND is a smart Lost & Found platform created for busy public environments such as
+                train stations, metro stations, airports, and bus terminals. Every day, people lose
+                important items — wallets, cards, phones, bags — and others find them but have no way
                 to connect with the rightful owner.
             </p>
             <p>
-                iFOUND solves this problem by giving the public a simple, secure, and fast system 
-                to report, search, and return lost belongings. Whether you found an item or lost one, 
+                iFOUND solves this problem by giving the public a simple, secure, and fast system
+                to report, search, and return lost belongings. Whether you found an item or lost one,
                 iFOUND helps bring items back to their owners efficiently.
             </p>
         </div>
-
     </div>
 </section>
 
@@ -87,28 +85,25 @@
     <h2>Why Choose iFOUND?</h2>
 
     <div class="why-container">
-
         <div class="why-box reveal">
-            <img src="clock.svg" class="why-icon">
+            <img src="assets/icons/clock.svg" class="why-icon" alt="">
             <h3>Fast & Efficient</h3>
             <p>Submit or find lost item reports quickly with our clean and intuitive design.</p>
         </div>
 
         <div class="why-box reveal">
-            <img src="lock.svg" class="why-icon">
+            <img src="assets/icons/lock.svg" class="why-icon" alt="">
             <h3>Secure & Private</h3>
             <p>Communicate safely without exposing your personal information.</p>
         </div>
 
         <div class="why-box reveal">
-            <img src="community.svg" class="why-icon">
+            <img src="assets/icons/community.svg" class="why-icon" alt="">
             <h3>Built for Everyone</h3>
             <p>Designed for public spaces like metro stations, terminals, and busy areas.</p>
         </div>
-
     </div>
 </section>
 
-<script src="script.js"></script>
 </body>
 </html>
