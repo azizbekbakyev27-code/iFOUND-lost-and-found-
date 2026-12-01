@@ -1,0 +1,70 @@
+/* =========================================
+   Recent Lost / Recent Found lists
+   ========================================= */
+
+body {
+    box-sizing: border-box;
+    min-height: 100vh; /* gradient fills the whole screen even with few items */
+    background: linear-gradient(145deg, #8a00b3, #d236ff);
+    color: white;
+    padding: 30px;
+}
+
+.back-link {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.title {
+    text-align: center;
+    font-size: 40px;
+    margin-bottom: 40px;
+    color: #fff;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    text-align: center;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+}
+
+.img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+/* Shown instead of a photo when the item has none */
+.no-photo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.2);
+    font-weight: bold;
+}
+
+.btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 18px;
+    background: #ffcc00;
+    color: #000;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+}

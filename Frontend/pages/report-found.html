@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Found Item — iFOUND</title>
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/report.css">
+    <script src="../js/config.js" defer></script>
+    <script src="../js/report.js" defer></script>
+</head>
+<body>
+
+<div class="form-container">
+    <a href="home.html" class="back-link">← Home</a>
+
+    <h2>Report Found Item</h2>
+    <p class="subtitle">Please fill in the details below</p>
+
+    <!-- data-type tells js/report.js to send this to POST /found -->
+    <form id="report-form" data-type="found">
+        <label for="itemName">Item Name</label>
+        <input id="itemName" name="itemName" type="text" placeholder="e.g., Wallet, Phone, Bag" required>
+
+        <label for="dateFound">When did you find it?</label>
+        <input id="dateFound" name="dateFound" type="date" required>
+
+        <label for="location">Where did you find it?</label>
+        <input id="location" name="location" type="text" placeholder="Station / Location" required>
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" placeholder="Describe the found item..." required></textarea>
+
+        <label for="photo">Upload Picture</label>
+        <input id="photo" name="photo" type="file" accept="image/*">
+
+        <label for="name">Your Full Name</label>
+        <input id="name" name="name" type="text" placeholder="Your name" required>
+
+        <label for="phone">Contact Number</label>
+        <input id="phone" name="phone" type="tel" placeholder="+123 456 789" required>
+
+        <button class="submit-btn" type="submit">Submit Found Report</button>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+/* =========================================
+   iFOUND — shared styles
+   Loaded first on every page, before the page's own CSS.
+   ========================================= */
+
+:root {
+    --purple: #7a009a;
+    --purple-dark: #5c0072;
+    --pink: #d12aff;
+    --font: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font);
+}
