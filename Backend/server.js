@@ -89,4 +89,4 @@ app.get("/found", (req, res) => {
 });
 
 // ====== Start Server ======
-app.listen(3000, () => console.log("SERVER RUNNING ON http://localhost:3000"));
+app.listen(3000, () => console.log("iFound server running on http://localhost:3000"));
