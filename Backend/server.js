@@ -3,17 +3,18 @@ const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
 const fs = require("fs");
+const path = require("path");
 const { v4: uuidv4 } = require("uuid");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static("uploads"));
+app.use(express.static(path.join(__dirname, "..", "Frontend")));
 
 // ===== Ensure folders exist =====
 if (!fs.existsSync("./uploads")) fs.mkdirSync("./uploads");
 if (!fs.existsSync("./data")) fs.mkdirSync("./data");
-
 // ===== Multer for uploading photos =====
 const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, "uploads/"),
