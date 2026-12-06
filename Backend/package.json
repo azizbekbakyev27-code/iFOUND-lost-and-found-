@@ -2,7 +2,7 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "server.js", 
+  "main": "server.js",
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env server.js",
     "start": "node server.js"
@@ -12,7 +12,6 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "cors": "^2.8.5",
     "express": "^5.1.0",
     "multer": "^2.0.2",
     "uuid": "^13.0.0"

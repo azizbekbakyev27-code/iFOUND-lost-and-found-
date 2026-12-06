@@ -1,15 +1,13 @@
 // ===== iFOUND Backend Server =====
 const express = require("express");
-const cors = require("cors");
 const multer = require("multer");
 const fs = require("fs");
 const path = require("path");
 const { v4: uuidv4 } = require("uuid");
 
 const app = express();
-app.use(cors());
 app.use(express.json());
-app.use("/uploads", express.static("uploads"));
+app.use("/api/uploads", express.static("uploads"));
 app.use(express.static(path.join(__dirname, "..", "Frontend")));
 
 // ===== Ensure folders exist =====
@@ -36,7 +34,7 @@ function saveItem(type, item) {
 }
 
 // ====== POST Lost Item ======
-app.post("/lost", upload.single("photo"), (req, res) => {
+app.post("/api/lost", upload.single("photo"), (req, res) => {
     const { name, phone, itemName, dateLost, location, description } = req.body;
 
     const newLost = {
@@ -56,7 +54,7 @@ app.post("/lost", upload.single("photo"), (req, res) => {
 });
 
 // ====== POST Found Item ======
-app.post("/found", upload.single("photo"), (req, res) => {
+app.post("/api/found", upload.single("photo"), (req, res) => {
     const { name, phone, itemName, dateFound, location, description } = req.body;
 
     const newFound = {
@@ -76,14 +74,14 @@ app.post("/found", upload.single("photo"), (req, res) => {
 });
 
 // ====== GET Recent Lost ======
-app.get("/lost", (req, res) => {
+app.get("/api/lost", (req, res) => {
     const file = "./data/lost.json";
     if (!fs.existsSync(file)) return res.json([]);
     res.json(JSON.parse(fs.readFileSync(file)));
 });
 
 // ====== GET Recent Found ======
-app.get("/found", (req, res) => {
+app.get("/api/found", (req, res) => {
     const file = "./data/found.json";
     if (!fs.existsSync(file)) return res.json([]);
     res.json(JSON.parse(fs.readFileSync(file)));
