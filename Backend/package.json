@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "db:check": "node --env-file-if-exists=.env db/check.js"
   },
   "keywords": [],
   "author": "",
@@ -14,6 +15,7 @@
   "dependencies": {
     "express": "^5.1.0",
     "multer": "^2.0.2",
+    "pg": "^8.23.1",
     "uuid": "^13.0.0"
   }
 }
