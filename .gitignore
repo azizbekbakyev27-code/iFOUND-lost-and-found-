@@ -8,3 +8,6 @@ Backend/data/
 # OS / editor junk
 .DS_Store
 Thumbs.db
+
+# Environment variables (keep secrets out of Git)
+.env
