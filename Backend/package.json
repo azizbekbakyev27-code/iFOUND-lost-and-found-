@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env server.js",
     "start": "node server.js",
-    "db:check": "node --env-file-if-exists=.env db/check.js"
+    "db:check": "node --env-file-if-exists=.env db/check.js",
+    "db:setup": "node --env-file=.env db/setup.js"
   },
   "keywords": [],
   "author": "",
