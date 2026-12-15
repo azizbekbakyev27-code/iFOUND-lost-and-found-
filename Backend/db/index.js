@@ -2,13 +2,26 @@
 // Two ways to run, same SQL for both:
 //   - DATABASE_URL is set  -> a real PostgreSQL server (Neon), through the "pg" package
 //   - DATABASE_URL is empty -> PGlite: a full Postgres that runs inside Node and keeps
-//     its data in Backend/.data/pglite. Nothing to install or sign up for.
+//     its data in a local folder. Nothing to install or sign up for.
 // Every other file only uses query() from here, so it doesn't care which one is running.
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 
 const SCHEMA_FILE = path.join(__dirname, "schema.sql");
-const DEFAULT_PGLITE_DIR = path.join(__dirname, "..", ".data", "pglite");
+
+// The local database lives OUTSIDE the project on purpose. Projects are often inside
+// OneDrive or Dropbox, which swap files for "cloud placeholders" that a database can't
+// open, and syncing a database while it's writing can damage it.
+// Windows: C:\Users\<you>\AppData\Local\ifound\pglite   Mac/Linux: ~/.local/share/ifound/pglite
+function defaultPgliteDir() {
+    const base = process.env.LOCALAPPDATA || process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local", "share");
+    return path.join(base, "ifound", "pglite");
+}
+
+function localDatabaseDir() {
+    return process.env.PGLITE_DIR || defaultPgliteDir();
+}
 
 let connecting = null;   // a promise, so two early queries don't open two databases
 
@@ -35,15 +48,23 @@ async function openDatabase() {
 
     // PGlite ships as an ES module, so it is loaded with import() instead of require()
     const { PGlite } = await import("@electric-sql/pglite");
-    const dir = process.env.PGLITE_DIR || DEFAULT_PGLITE_DIR;
+    const dir = localDatabaseDir();
     let db;
-    if (dir === "memory") {
-        db = new PGlite();                     // tests: nothing is written to disk
-    } else {
-        fs.mkdirSync(dir, { recursive: true });
-        db = new PGlite(dir);
+    try {
+        if (dir === "memory") {
+            db = new PGlite();                 // tests: nothing is written to disk
+        } else {
+            fs.mkdirSync(dir, { recursive: true });
+            db = new PGlite(dir);
+        }
+        await db.waitReady;
+    } catch (error) {
+        throw new Error(
+            `Could not open the local database in ${dir} (${error.message}). ` +
+            "If that folder is inside OneDrive or Dropbox, set PGLITE_DIR in .env to a folder outside it. " +
+            "If it holds nothing you need, delete the folder and start again to get a fresh database."
+        );
     }
-    await db.waitReady;
 
     return {
         kind: "pglite",
@@ -91,4 +112,9 @@ async function databaseKind() {
     return (await connect()).kind;
 }
 
-module.exports = { query, initDb, closeDb, databaseKind };
+// For messages: where the data lives, in words
+function describeDatabase(kind) {
+    return kind === "postgres" ? "PostgreSQL from DATABASE_URL" : `local database in ${localDatabaseDir()}`;
+}
+
+module.exports = { query, initDb, closeDb, databaseKind, describeDatabase };

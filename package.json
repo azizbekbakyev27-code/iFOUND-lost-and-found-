@@ -1,0 +1,14 @@
+{
+  "name": "ifound",
+  "private": true,
+  "description": "iFOUND lost & found. The app lives in Backend/; these commands run it from this folder too.",
+  "scripts": {
+    "postinstall": "npm --prefix Backend install",
+    "dev": "npm --prefix Backend run dev",
+    "start": "npm --prefix Backend start",
+    "test": "npm --prefix Backend test",
+    "db:check": "npm --prefix Backend run db:check",
+    "db:setup": "npm --prefix Backend run db:setup",
+    "db:reset": "npm --prefix Backend run db:reset --"
+  }
+}
