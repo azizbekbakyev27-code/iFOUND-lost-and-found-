@@ -19,7 +19,8 @@ process.env.UPLOADS_DIR = UPLOADS;
 
 const request = require("supertest");
 const { createApp } = require("../app");
-const { initDb, closeDb } = require("../db");
+const { initDb, closeDb, query } = require("../db");
+const { outbox } = require("../services/mailer");
 
 // The smallest valid PNG: 1x1 pixel
 const PNG = Buffer.from(
@@ -37,10 +38,20 @@ after(async () => {
     fs.rmSync(UPLOADS, { recursive: true, force: true });
 });
 
+// The newest code emailed to this address (tests keep emails in the mailer's outbox)
+function lastCodeFor(email) {
+    const mail = [...outbox].reverse().find(m => m.to === email.toLowerCase());
+    assert.ok(mail, `no email was sent to ${email}`);
+    return mail.subject.match(/(\d{6})$/)[1];
+}
+
+// Sign up and confirm the email, like a real person would
 async function signUp(name, email) {
     const agent = request.agent(app);   // an agent keeps the login cookie, like a browser
     const res = await agent.post("/api/auth/signup").send({ name, email, password: "correct horse 1" });
     assert.equal(res.status, 201, JSON.stringify(res.body));
+    const verified = await agent.post("/api/auth/verify-email").send({ code: lastCodeFor(email) });
+    assert.equal(verified.status, 200, JSON.stringify(verified.body));
     return agent;
 }
 
@@ -92,6 +103,65 @@ test("sign-up logs you in, and an email can only be used once", async () => {
 
     aziz = await signUp("Aziz Karimov", "aziz@example.test");
     lena = await signUp("Lena", "lena@example.test");
+});
+
+test("a fake email can't report or message until a code from that inbox is entered", async () => {
+    const mia = request.agent(app);
+    const signup = await mia.post("/api/auth/signup").send({ name: "Mia Lopez", email: "mia@example.test", password: "correct horse 1" });
+    assert.equal(signup.status, 201);
+    assert.equal(signup.body.user.email_verified, false);
+    assert.equal(signup.body.email_sent, true);
+    const firstCode = lastCodeFor("mia@example.test");
+    assert.match(firstCode, /^\d{6}$/);
+    const mail = outbox[outbox.length - 1];
+    assert.match(mail.text, new RegExp(firstCode));
+    assert.match(mail.html, new RegExp(firstCode));
+
+    // Browsing is fine; reporting and messaging are not
+    await mia.get("/api/items?type=found").expect(200);
+    const blocked = await report(mia, WALLET_FOUND);
+    assert.equal(blocked.status, 403);
+    assert.equal(blocked.body.code, "EMAIL_NOT_VERIFIED");
+    await mia.get("/api/conversations").expect(403);
+
+    // Asking for a new code straight away is too soon
+    const tooSoon = await mia.post("/api/auth/resend-code");
+    assert.equal(tooSoon.status, 429);
+    assert.ok(tooSoon.body.retry_after > 0);
+
+    // Wrong codes: a few are allowed, the fifth locks this code
+    const wrongCode = String((Number(firstCode) + 1) % 1000000).padStart(6, "0");
+    await mia.post("/api/auth/verify-email").send({ code: "12345" }).expect(400);   // not 6 digits
+    for (let i = 1; i <= 4; i++) {
+        const wrong = await mia.post("/api/auth/verify-email").send({ code: wrongCode });
+        assert.equal(wrong.status, 400);
+        assert.equal(wrong.body.reason, "wrong");
+    }
+    const locked = await mia.post("/api/auth/verify-email").send({ code: wrongCode });
+    assert.equal(locked.status, 429);
+    const stillLocked = await mia.post("/api/auth/verify-email").send({ code: firstCode });
+    assert.equal(stillLocked.status, 429, "even the right code is refused once the code is locked");
+
+    // A minute later a new code can be sent, and the old one no longer works
+    await query("UPDATE email_codes SET sent_at = now() - interval '2 minutes'");
+    await mia.post("/api/auth/resend-code").expect(200);
+    const secondCode = lastCodeFor("mia@example.test");
+    if (secondCode !== firstCode) {
+        await mia.post("/api/auth/verify-email").send({ code: firstCode }).expect(400);
+    }
+    const ok = await mia.post("/api/auth/verify-email").send({ code: ` ${secondCode.slice(0, 3)} ${secondCode.slice(3)} ` });
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    assert.equal(ok.body.user.email_verified, true);
+
+    assert.equal((await mia.get("/api/auth/me")).body.user.email_verified, true);
+    await mia.post("/api/auth/resend-code").expect(400);   // already confirmed
+    const allowed = await report(mia, { ...WALLET_FOUND, title: "Mia's test report" });
+    assert.equal(allowed.status, 201);
+    await mia.delete(`/api/items/${allowed.body.item.id}`).expect(204);
+
+    // Once used, the code is gone from the database
+    const stored = await query("SELECT count(*)::int AS n FROM email_codes");
+    assert.equal(stored.rows[0].n, 0, "used codes are deleted");
 });
 
 test("log out, then log in with the right password only", async () => {

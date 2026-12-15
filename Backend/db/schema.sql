@@ -57,3 +57,16 @@ CREATE TABLE IF NOT EXISTS sessions (
     expire TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS sessions_expire_idx ON sessions (expire);
+
+-- ===== Email verification =====
+-- When the email was confirmed with a code. NULL = not confirmed yet.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+
+-- One active 6-digit code per person. Only a hash of the code is stored, never the code.
+CREATE TABLE IF NOT EXISTS email_codes (
+    user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    code_hash  TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    attempts   INTEGER NOT NULL DEFAULT 0,   -- wrong guesses for this code
+    sent_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
