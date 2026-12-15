@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Item — iFOUND</title>
+    <meta name="theme-color" content="#1f0a2e">
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Overpass:wght@700;800&display=swap">
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/ui.js" defer></script>
+    <script src="/js/item.js" defer></script>
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="page">
+    <div class="container">
+        <a class="back-link" id="back-link" href="/pages/browse.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            <span>Back to browsing</span>
+        </a>
+        <div id="item" aria-live="polite">
+            <div class="item-layout">
+                <div class="skeleton" aria-hidden="true"></div>
+                <div class="panel"><p class="muted">Loading…</p></div>
+            </div>
+        </div>
+        <section id="matches" hidden>
+            <div class="section-title">
+                <div>
+                    <h2 id="matches-title">Possible matches</h2>
+                    <p class="muted small" id="matches-lead"></p>
+                </div>
+            </div>
+            <div class="grid" id="matches-grid"></div>
+        </section>
+    </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<nav class="tabbar" id="tabbar"></nav>
+</body>
+</html>

@@ -11,3 +11,6 @@ Thumbs.db
 
 # Environment variables (keep secrets out of Git)
 .env
+
+# Local PGlite database used when DATABASE_URL is empty
+Backend/.data/

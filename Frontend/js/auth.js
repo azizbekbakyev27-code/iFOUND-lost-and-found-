@@ -1,19 +1,51 @@
-// =========================================
-// Login + Sign-up pages
-// There is no real account system yet: sign-up only remembers the
-// user's name in localStorage, and login just opens the home page.
-// TODO: send these forms to the backend once it has login/signup routes.
-// =========================================
-const authForm = document.getElementById("auth-form");
+// =========================================================
+// Log in and sign up
+// The form's data-mode ("login" or "signup") decides which API it calls.
+// After success you go back to the page you came from (?next=...).
+// =========================================================
 
-authForm.addEventListener("submit", event => {
-    event.preventDefault();
+async function setUpAuthPage() {
+    const user = await initPage({ active: "" });
+    const next = safeNext(params().get("next"));
 
-    // Only the sign-up form has a name field.
-    const nameInput = document.getElementById("fullname");
-    if (nameInput) {
-        localStorage.setItem(USER_NAME_KEY, nameInput.value.trim());
+    // Already logged in? No need to be here.
+    if (user) {
+        location.replace(next);
+        return;
     }
 
-    window.location.href = "home.html";
-});
+    // Keep ?next= when switching between log in and sign up
+    const switchLink = document.getElementById("switch-link");
+    if (params().get("next")) switchLink.href += "?next=" + encodeURIComponent(next);
+
+    const toggle = document.querySelector(".password-toggle");
+    toggle.addEventListener("click", () => {
+        const input = document.getElementById("password");
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        toggle.textContent = show ? "Hide" : "Show";
+    });
+
+    const form = document.getElementById("auth-form");
+    const mode = form.dataset.mode;
+    const button = form.querySelector('button[type="submit"]');
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        clearFormErrors(form);
+        setBusy(button, true);
+
+        const body = Object.fromEntries(new FormData(form));
+        try {
+            await api.post(mode === "signup" ? "/auth/signup" : "/auth/login", body);
+            location.assign(next);
+        } catch (error) {
+            showFormErrors(form, error);
+            setBusy(button, false);
+        }
+    });
+
+    form.querySelector("input").focus();
+}
+
+document.addEventListener("DOMContentLoaded", setUpAuthPage);
