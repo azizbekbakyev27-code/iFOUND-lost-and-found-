@@ -133,6 +133,19 @@ it on every request.
   scripts.
 - **Privacy:** nobody else ever sees your email or full name.
 
+## Images
+
+Every image in the site belongs to this project:
+
+| File | What it is |
+|---|---|
+| `Frontend/assets/images/station-dusk.svg` | Station hall at dusk, drawn in code (SVG) for iFOUND |
+| `Frontend/assets/images/report-illustration.jpg` | Illustration made with ChatGPT for this project |
+| `Frontend/assets/icons/favicon.svg` | The iFOUND icon, drawn in code |
+
+Photos people upload with their reports are stored by the server (`Backend/uploads`) and are
+not part of the repository.
+
 ## Going online (later)
 
 The app is ready for a host like Render: set `NODE_ENV=production`, `SESSION_SECRET` and a

@@ -433,7 +433,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .auth-art {
     position: relative; color: #fff;
-    background: var(--plum) url("../assets/images/hero-station-small.jpg") center / cover;
+    background: var(--plum) url("../assets/images/station-dusk.svg") 72% center / cover;
     display: flex; align-items: flex-end;
     padding: 48px;
 }
@@ -554,7 +554,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Landing ---------- */
 .hero {
     position: relative; color: #fff;
-    background: var(--plum) url("../assets/images/hero-station.jpg") center 60% / cover;
+    background: var(--plum) url("../assets/images/station-dusk.svg") 70% 62% / cover;
     margin-top: -4px;
 }
 .hero::before {
