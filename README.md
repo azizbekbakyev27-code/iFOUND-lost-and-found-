@@ -34,7 +34,8 @@ turn it into a complete, working website.
 5. **A full redesign:** phone first, light and dark themes, and a new landing page.
 6. **Automated tests:** 16 API tests run with `npm test`.
 7. **Images I'm allowed to use:** the stock photos from the first version were replaced
-   with a free Unsplash photo and an illustration made for the project (see [Images](#images)).
+   with a free Unsplash photo, and the landing page now shows a preview of a real iFOUND chat,
+   built in HTML and CSS (see [Images](#images)).
 
 ## What it does
 
@@ -172,7 +173,6 @@ Every image in the site is either made for this project or free to use:
 | File | What it is |
 |---|---|
 | `Frontend/assets/images/station-hero.jpg`, `station-hero-small.jpg` | Photo by [Alex Heuvink](https://unsplash.com/@heuvink) on [Unsplash](https://unsplash.com/photos/train-station-at-daytime-Yk7U1aYCPio), free to use under the [Unsplash License](https://unsplash.com/license) |
-| `Frontend/assets/images/report-illustration.jpg` | Illustration made with ChatGPT for this project |
 | `Frontend/assets/icons/favicon.svg` | The iFOUND icon, drawn in code |
 
 Photos people upload with their reports are stored by the server (`Backend/uploads`) and are
