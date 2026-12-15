@@ -87,7 +87,39 @@
 
     <section class="band">
         <div class="container split">
-            <img src="/assets/images/report-illustration.jpg" alt="Illustration of a person holding a report" width="1200" height="800" loading="lazy">
+            <!-- A preview of a real iFOUND chat, built in HTML so it always matches the app -->
+            <div class="demo" role="img" aria-label="Example of a private iFOUND chat: someone asks about a found brown leather wallet, the finder asks what is inside it, and they agree to meet at the information desk. The phone number stays hidden and the item is marked as returned.">
+                <div class="demo-chat" aria-hidden="true">
+                    <div class="demo-head">
+                        <span class="demo-thumb">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h.01"/></svg>
+                        </span>
+                        <div class="demo-title">
+                            <strong>Brown leather wallet</strong>
+                            <span>with Sam R. · Central Station</span>
+                        </div>
+                        <span class="pill pill-found">Found</span>
+                    </div>
+                    <div class="demo-tip">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>
+                        Ask about a detail that isn't in the report.
+                    </div>
+                    <div class="demo-messages">
+                        <div class="bubble them">Hi! I think that's my wallet. I lost it near platform 3.</div>
+                        <div class="bubble me">Could be! What's inside it, apart from cards?</div>
+                        <div class="bubble them">A bus pass and a photo of my dog.</div>
+                        <div class="bubble me">That matches. Info desk at 6 pm?</div>
+                    </div>
+                </div>
+                <span class="demo-chip demo-chip-private" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    Phone number hidden
+                </span>
+                <span class="demo-chip demo-chip-returned" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+                    Returned to owner
+                </span>
+            </div>
             <div>
                 <p class="eyebrow">Built for busy places</p>
                 <h2>Safe for the owner and the finder</h2>
