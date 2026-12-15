@@ -19,18 +19,24 @@ and the two talk in a **private chat**, so nobody has to share a phone number or
 
 ## Run it on your computer
 
-You need **Node.js 22.12 or newer** (you have 24).
+You need **Node.js 22.12 or newer** (you have 24). From the project folder:
 
 ```
-cd Backend
 npm install
 npm run dev
 ```
 
-Open **http://localhost:3000**.
+Open **http://localhost:3000**. Stop the server with **Ctrl + C**.
+
+The commands work from the project folder or from `Backend`. The project folder's
+`package.json` passes them on to `Backend`, where the app lives.
 
 That's all. With no database settings, the app uses **PGlite**: a full PostgreSQL that runs
-inside Node and saves its data in `Backend/.data/`. Nothing to install or sign up for.
+inside Node. Nothing to install or sign up for. Its files live **outside the project**, in
+`C:\Users\<you>\AppData\Local\ifound\pglite` on Windows (`~/.local/share/ifound/pglite`
+elsewhere). That's on purpose: OneDrive and Dropbox turn files into "cloud placeholders" that
+a database can't open, and syncing a database while it writes can damage it. The server
+prints the folder it uses when it starts.
 
 ### Settings (`Backend/.env`)
 
@@ -41,11 +47,12 @@ Copy `Backend/.env.example` to `Backend/.env` and fill in:
 | `PORT` | The local port, `3000` by default. |
 | `SESSION_SECRET` | Long random text that signs the login cookie. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Required in production. |
 | `DATABASE_URL` | **Optional.** Leave empty for the local database. To use **Neon**: Neon → your project → Connect → copy the connection string, and change `sslmode=require` to `sslmode=verify-full`. |
+| `PGLITE_DIR` | **Optional.** A different folder for the local database. Never pick a OneDrive or Dropbox folder. |
 
 If your Neon database still has the first test `items` table from Phase 1, the server stops
 with a message telling you to run `npm run db:reset -- --yes` once.
 
-### Commands (inside `Backend`)
+### Commands (from the project folder or `Backend`)
 
 | Command | What it does |
 |---|---|

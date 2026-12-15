@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { query, initDb, closeDb } = require("./index");
+const { UPLOADS_DIR } = require("../middleware/upload");
 
 const TABLES = ["messages", "conversations", "items", "sessions", "users"];
 
@@ -25,9 +26,8 @@ async function resetDatabase() {
         await initDb();
 
         // Uploaded photos belonged to the deleted reports
-        const uploads = path.join(__dirname, "..", "uploads");
-        if (fs.existsSync(uploads)) {
-            for (const file of fs.readdirSync(uploads)) fs.rmSync(path.join(uploads, file), { force: true });
+        if (fs.existsSync(UPLOADS_DIR)) {
+            for (const file of fs.readdirSync(UPLOADS_DIR)) fs.rmSync(path.join(UPLOADS_DIR, file), { force: true });
         }
         console.log("Database reset: all tables are new and empty.");
     } catch (error) {

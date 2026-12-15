@@ -632,6 +632,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .faq summary { cursor: pointer; font-weight: 600; padding: 12px 0; list-style-position: outside; }
 .faq details p { color: var(--muted); padding-bottom: 14px; }
 .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.contact-card {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; min-width: 0;
+}
+.contact-icon {
+    flex: none; width: 44px; height: 44px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: var(--plum); color: var(--amber);
+}
+.contact-icon svg { width: 22px; height: 22px; }
+.contact-label { display: block; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+.contact-value { font-weight: 700; font-size: 1rem; color: var(--ink); text-decoration: none; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+.contact-value:hover { color: var(--brand); text-decoration: underline; }
 
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--line); background: var(--surface); }

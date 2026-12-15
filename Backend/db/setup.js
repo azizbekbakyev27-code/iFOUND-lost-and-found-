@@ -1,12 +1,12 @@
 // ===== Create the database tables =====
 // Run with: npm run db:setup
 // The server also does this by itself on start, so you rarely need it.
-const { query, initDb, closeDb } = require("./index");
+const { query, initDb, closeDb, describeDatabase } = require("./index");
 
 async function setupDatabase() {
     try {
         const kind = await initDb();
-        console.log(`Schema applied (${kind === "postgres" ? "PostgreSQL from DATABASE_URL" : "local PGlite database"}).`);
+        console.log(`Schema applied to the ${describeDatabase(kind)}.`);
 
         const result = await query(`
             SELECT table_name, count(*)::int AS columns
