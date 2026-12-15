@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>My reports — iFOUND</title>
+    <meta name="theme-color" content="#1f0a2e">
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Overpass:wght@700;800&display=swap">
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/ui.js" defer></script>
+    <script src="/js/my-reports.js" defer></script>
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="page">
+    <div class="container">
+        <div class="page-head">
+            <div>
+                <h1>My reports</h1>
+                <p>Everything you've reported, and how it's going.</p>
+            </div>
+            <a class="btn btn-amber" href="/pages/report.html">Report an item</a>
+        </div>
+
+        <div class="toolbar">
+            <div class="segmented" role="group" aria-label="Show">
+                <button type="button" data-tab="open" aria-pressed="true">Open <span id="count-open"></span></button>
+                <button type="button" data-tab="returned" aria-pressed="false">Returned <span id="count-returned"></span></button>
+            </div>
+        </div>
+
+        <div class="stack" id="reports" aria-live="polite"><p class="muted">Loading…</p></div>
+
+        <div class="account panel panel-tight" id="account" hidden>
+            <div class="who">
+                <span class="avatar" id="account-avatar" aria-hidden="true"></span>
+                <div>
+                    <strong id="account-name"></strong>
+                    <div class="small muted" id="account-email"></div>
+                </div>
+            </div>
+            <button class="btn btn-ghost" id="logout" type="button">Log out</button>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<nav class="tabbar" id="tabbar"></nav>
+</body>
+</html>

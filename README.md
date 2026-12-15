@@ -1,86 +1,134 @@
-# iFOUND — Lost & Found
+# iFOUND — Lost & found for stations
 
-A lost-and-found website for busy public places like train stations, metro stations,
-airports and bus terminals. People can report items they lost or found and browse
-recent reports.
+A lost-and-found website for busy public places: train stations, metros, airports and bus
+terminals. People who find something report it, people who lost something search for it,
+and the two talk in a **private chat**, so nobody has to share a phone number or email.
 
-## Project structure
+## What it does
 
-```
-Lost-and-Found-/
-├── Backend/                 Express server (API + photo uploads)
-│   ├── server.js
-│   └── package.json
-│
-└── Frontend/                Plain HTML / CSS / JS — no build step
-    ├── index.html           Landing page (start here)
-    │
-    ├── pages/               Every other page
-    │   ├── login.html
-    │   ├── signup.html
-    │   ├── home.html        Shown after login
-    │   ├── report-lost.html
-    │   ├── report-found.html
-    │   ├── recent-lost.html
-    │   ├── recent-found.html
-    │   └── view.html        One item's details (?id=...&type=lost|found)
-    │
-    ├── css/
-    │   ├── base.css         Shared: colors, font, reset — loaded on every page
-    │   ├── landing.css      index.html
-    │   ├── auth.css         login + signup
-    │   ├── home.css
-    │   ├── report.css       both report forms
-    │   ├── recent.css       both recent lists
-    │   └── view.css
-    │
-    ├── js/
-    │   ├── config.js        API_URL — change it here if the backend moves
-    │   ├── utils.js         Shared helpers (escapeHtml, photoUrl, fetchItems)
-    │   ├── landing.js       Scroll-reveal animation
-    │   ├── auth.js          login + signup forms
-    │   ├── home.js          Welcome name + log out
-    │   ├── report.js        both report forms
-    │   ├── recent.js        both recent lists
-    │   └── view.js
-    │
-    └── assets/
-        ├── icons/           SVG icons
-        └── images/          Photos (images/unused/ = not used by any page yet)
-```
+- **Browse and search** found and lost items by words, place and category, without an account.
+- **Accounts**: sign up, log in and log out. Passwords are stored as bcrypt hashes, and
+  sessions are kept in the database.
+- **Report** a lost or found item, with an optional photo (JPG, PNG, WEBP or GIF, up to 5 MB).
+- **Possible matches**: on your own report, see open reports from the other list with the
+  same category, place or title words.
+- **Private messages** per item between the owner and one other person, with unread badges.
+  Others only ever see your first name and initial.
+- **My reports**: edit, delete, mark as returned, or reopen.
+- **Help & safety** page, a 404 page, and a phone-first design with light and dark themes.
 
-Pages that come in a lost/found pair share one CSS and one JS file. The HTML tells
-the script which kind it is with a `data-type="lost"` or `data-type="found"` attribute.
+## Run it on your computer
 
-## Running it
-
-**Backend**
+You need **Node.js 22.12 or newer** (you have 24).
 
 ```
 cd Backend
 npm install
-node server.js
+npm run dev
 ```
 
-It runs on http://localhost:3000.
+Open **http://localhost:3000**.
 
-**Frontend**
+That's all. With no database settings, the app uses **PGlite**: a full PostgreSQL that runs
+inside Node and saves its data in `Backend/.data/`. Nothing to install or sign up for.
 
-Open `Frontend/index.html` in a browser, or serve the `Frontend` folder with any
-static server (for example the VS Code "Live Server" extension).
+### Settings (`Backend/.env`)
 
-## API used by the frontend
+Copy `Backend/.env.example` to `Backend/.env` and fill in:
 
-| Method | Path          | Used by                         |
-|--------|---------------|---------------------------------|
-| POST   | `/lost`       | report-lost.html (multipart form, photo field `photo`) |
-| POST   | `/found`      | report-found.html (multipart form, photo field `photo`) |
-| GET    | `/lost`       | recent-lost.html, view.html     |
-| GET    | `/found`      | recent-found.html, view.html    |
-| GET    | `/uploads/:f` | item photos                     |
+| Setting | What it is |
+|---|---|
+| `PORT` | The local port, `3000` by default. |
+| `SESSION_SECRET` | Long random text that signs the login cookie. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Required in production. |
+| `DATABASE_URL` | **Optional.** Leave empty for the local database. To use **Neon**: Neon → your project → Connect → copy the connection string, and change `sslmode=require` to `sslmode=verify-full`. |
 
-## Not built yet
+If your Neon database still has the first test `items` table from Phase 1, the server stops
+with a message telling you to run `npm run db:reset -- --yes` once.
 
-- Real login / sign-up (right now sign-up only stores the name in the browser)
-- Activity and Messaging pages (links in the home navbar)
-- Help button on the home page
+### Commands (inside `Backend`)
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the server and restarts it whenever you save a file |
+| `npm start` | Starts the server (used in production) |
+| `npm test` | Runs the 16 API tests on a fresh in-memory database |
+| `npm run db:check` | Checks the database connection |
+| `npm run db:setup` | Creates the tables (the server also does this on start) |
+| `npm run db:reset -- --yes` | **Deletes everything** and creates empty tables (development only) |
+
+## How it's built
+
+```
+Lost-and-Found-/
+├── Backend/                    Node.js + Express 5
+│   ├── server.js               prepares the database, then starts the app
+│   ├── app.js                  builds the app: security headers, sessions, routes, pages
+│   ├── db/
+│   │   ├── schema.sql          users, items, conversations, messages, sessions
+│   │   ├── index.js            query(): Neon via "pg", or PGlite when DATABASE_URL is empty
+│   │   ├── session-store.js    keeps login sessions in the database
+│   │   └── check.js / setup.js / reset.js
+│   ├── routes/
+│   │   ├── auth.js             /api/auth/...           sign up, log in, log out, me
+│   │   ├── items.js            /api/items/...          browse, report, edit, delete, matches
+│   │   ├── me.js               /api/me/...             my reports, unread count
+│   │   └── conversations.js    /api/conversations/...  private chats
+│   ├── middleware/             who is logged in, photo uploads, errors
+│   ├── validation/schemas.js   input rules (zod)
+│   └── tests/api.test.js       node:test + supertest
+│
+└── Frontend/                   plain HTML, CSS and JavaScript, no build step
+    ├── index.html              landing page
+    ├── 404.html
+    ├── pages/                  browse, item, report, messages, my-reports, login, signup, help
+    ├── css/app.css             the whole design system (light and dark)
+    ├── js/
+    │   ├── api.js              talks to /api
+    │   ├── ui.js               header, tabs, cards, dates, toasts, dialogs, form errors
+    │   └── <page>.js           one script per page
+    └── assets/                 photos and the favicon
+```
+
+### API
+
+All JSON, all under `/api`. "Owner" means the person who posted the item, and the server checks
+it on every request.
+
+| Method | Path | Who | Does |
+|---|---|---|---|
+| POST | `/auth/signup` | anyone | Create an account and log in |
+| POST | `/auth/login` | anyone | Log in (rate limited) |
+| POST | `/auth/logout` | member | Log out |
+| GET | `/auth/me` | anyone | The logged-in user, or `null` |
+| GET | `/items?type=found&q=&category=&status=open&page=1` | anyone | Search, 12 per page |
+| GET | `/items/:id` | anyone | One item |
+| POST | `/items` | member | Report an item (form with optional `photo`) |
+| PATCH | `/items/:id` | owner | Edit, change photo, or set `status` to `returned` / `open` |
+| DELETE | `/items/:id` | owner or admin | Delete it, with its photo and chats |
+| GET | `/items/:id/matches` | owner | Possible matches from the other list |
+| POST | `/items/:id/conversations` | member | Open, or reuse, a chat with the poster |
+| GET | `/me/items` | member | My reports with unread counts |
+| GET | `/me/unread` | member | Unread messages, for the badge |
+| GET | `/conversations` | member | My chats |
+| GET | `/conversations/:id` | in that chat | What the chat is about |
+| GET | `/conversations/:id/messages?after=ID` | in that chat | New messages (also marks them read) |
+| POST | `/conversations/:id/messages` | in that chat | Send a message |
+
+### Security in short
+
+- **Passwords:** bcrypt hashes only. A wrong email and a wrong password give the same answer.
+- **Sessions:** a new session id on login; cookies are `httpOnly` and `SameSite=Lax`, and
+  `Secure` in production.
+- **Database:** every query uses `$1, $2` placeholders, never glued strings.
+- **Input:** every form and query string is checked with zod on the server.
+- **Uploads:** images only, 5 MB at most, saved under a random name chosen by the server.
+- **Headers:** helmet sets them, including a content policy that only allows this site's own
+  scripts.
+- **Privacy:** nobody else ever sees your email or full name.
+
+## Going online (later)
+
+The app is ready for a host like Render: set `NODE_ENV=production`, `SESSION_SECRET` and a
+Neon `DATABASE_URL`, with `Backend` as the root folder and `npm start` as the start command.
+One thing to change first: free hosts wipe their disk on every restart, so uploaded photos
+should move to a storage service such as Cloudinary (see the build plan).

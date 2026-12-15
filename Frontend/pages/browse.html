@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Browse — iFOUND</title>
+    <meta name="theme-color" content="#1f0a2e">
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Overpass:wght@700;800&display=swap">
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/ui.js" defer></script>
+    <script src="/js/browse.js" defer></script>
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="page">
+    <div class="container">
+        <div class="page-head">
+            <div>
+                <h1 id="page-title">Found items</h1>
+                <p id="page-lead">Things people found and handed in. Is one of them yours?</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Show">
+                <button type="button" data-type="found" aria-pressed="true">Found</button>
+                <button type="button" data-type="lost" aria-pressed="false">Lost</button>
+            </div>
+        </div>
+
+        <form class="toolbar" id="filters" role="search">
+            <label class="search">
+                <span class="sr-only">Search</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <input id="q" name="q" type="search" placeholder="Search by what it is or where" autocomplete="off" maxlength="100">
+            </label>
+            <label class="sr-only" for="category">Category</label>
+            <select class="select" id="category" name="category">
+                <option value="all">All categories</option>
+                <option value="wallet">Wallet or purse</option>
+                <option value="phone">Phone</option>
+                <option value="keys">Keys</option>
+                <option value="bag">Bag or backpack</option>
+                <option value="documents">Documents or cards</option>
+                <option value="electronics">Electronics</option>
+                <option value="clothing">Clothing</option>
+                <option value="other">Something else</option>
+            </select>
+            <label class="sr-only" for="status">Status</label>
+            <select class="select" id="status" name="status">
+                <option value="open">Still open</option>
+                <option value="returned">Returned</option>
+                <option value="all">Everything</option>
+            </select>
+        </form>
+
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+        <div class="grid" id="results"></div>
+        <div class="form-actions" id="more-wrap" hidden>
+            <button class="btn btn-ghost" id="more" type="button">Show more</button>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<nav class="tabbar" id="tabbar"></nav>
+</body>
+</html>

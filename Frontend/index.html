@@ -2,108 +2,119 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>iFOUND</title>
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/landing.css">
-    <script src="js/landing.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>iFOUND — Lost &amp; found for stations</title>
+    <meta name="description" content="Lost something at a station, metro or airport? Search what people found, or report it, and talk privately without sharing your phone number.">
+    <meta name="theme-color" content="#1f0a2e">
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Overpass:wght@700;800&display=swap">
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/ui.js" defer></script>
+    <script src="/js/landing.js" defer></script>
 </head>
 <body>
+<header class="site-header" id="site-header"></header>
 
-<!-- NAVBAR -->
-<nav class="navbar">
-    <div class="logo">iFOUND</div>
-    <ul class="nav-links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#why">Benefits</a></li>
-        <li><a href="#about">About Us</a></li>
-        <li><a href="pages/login.html">Login</a></li>
-        <li><a href="pages/signup.html" class="signup-btn">Sign Up</a></li>
-    </ul>
-</nav>
+<main>
+    <section class="hero">
+        <div class="container">
+            <div class="hero-inner">
+                <p class="eyebrow">Lost &amp; found for stations, metros and airports</p>
+                <h1>Lost it on the way? <em>Someone may have found it.</em></h1>
+                <p class="hero-lead">Search what people have found, or report what you lost. When there's a match, you talk in a private chat. Nobody's phone number is ever shown.</p>
 
-<!-- HERO -->
-<section class="hero">
-    <div class="hero-center">
-        <h1>Welcome to iFOUND</h1>
-        <p>Find lost and found items easily in public stations.</p>
-        <a href="#features" class="hero-btn">Get Started</a>
-    </div>
-</section>
+                <form class="hero-search" id="hero-search" action="/pages/browse.html" role="search">
+                    <input type="hidden" name="type" value="found">
+                    <label class="search">
+                        <span class="sr-only">What did you lose?</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                        <input id="hero-q" name="q" type="search" placeholder="What did you lose? Wallet, keys, phone…" autocomplete="off">
+                    </label>
+                    <button class="btn btn-amber" type="submit">Search found items</button>
+                </form>
+                <p class="hero-alt">Found something instead? <a href="/pages/report.html?type=found">Report it in a minute →</a></p>
 
-<!-- FEATURES -->
-<section id="features" class="features-section reveal">
-    <h2>Our Features</h2>
-
-    <div class="features-container">
-        <div class="feature-box reveal">
-            <img src="assets/icons/search.svg" class="icon" alt="">
-            <h3>Search Lost Items</h3>
-            <p>Quickly look through all items found in public places.</p>
+                <div class="hero-stats" id="hero-stats" hidden>
+                    <div><strong id="stat-found">0</strong><span>found items waiting</span></div>
+                    <div><strong id="stat-lost">0</strong><span>people looking</span></div>
+                    <div><strong id="stat-returned">0</strong><span>returned to owners</span></div>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div class="feature-box reveal">
-            <img src="assets/icons/lost.svg" class="icon" alt="">
-            <h3>Report Lost Items</h3>
-            <p>Submit your lost item so others can help find it.</p>
+    <section class="band">
+        <div class="container">
+            <div class="band-head">
+                <div>
+                    <p class="eyebrow">Just handed in</p>
+                    <h2>Recently found</h2>
+                    <p>Is one of these yours? Open it and message the finder.</p>
+                </div>
+                <a class="btn btn-ghost" href="/pages/browse.html?type=found">See all found items</a>
+            </div>
+            <div class="grid grid-4" id="recent-found" aria-live="polite"></div>
         </div>
+    </section>
 
-        <div class="feature-box reveal">
-            <img src="assets/icons/found.svg" class="icon" alt="">
-            <h3>Report Found Items</h3>
-            <p>Found something? Report it in seconds.</p>
+    <section class="band band-alt">
+        <div class="container">
+            <div class="band-head">
+                <div>
+                    <p class="eyebrow">How it works</p>
+                    <h2>From lost to back in your hand</h2>
+                </div>
+            </div>
+            <ol class="steps">
+                <li>
+                    <h3>Search or report</h3>
+                    <p>Look through what people found. Nothing yet? Report what you lost, with where and when.</p>
+                </li>
+                <li>
+                    <h3>Talk privately</h3>
+                    <p>Message the finder in iFOUND. Your email and phone number stay hidden the whole time.</p>
+                </li>
+                <li>
+                    <h3>Prove it, then meet</h3>
+                    <p>Describe a detail only the owner knows, then meet somewhere public, like the station's information desk.</p>
+                </li>
+            </ol>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- ABOUT -->
-<section id="about" class="about-section-image reveal">
-    <div class="about-container">
-        <div class="about-img">
-            <img src="assets/images/station.jpg" alt="Train station">
+    <section class="band">
+        <div class="container split">
+            <img src="/assets/images/landing-hero.jpg" alt="A hand reaching for a lost wallet on a pavement" width="612" height="406" loading="lazy">
+            <div>
+                <p class="eyebrow">Built for busy places</p>
+                <h2>Safe for the owner and the finder</h2>
+                <ul class="checklist">
+                    <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+                        <div><b>Your number stays private</b><span>Everyone talks through iFOUND messages, and others only see your first name and initial.</span></div></li>
+                    <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+                        <div><b>Owners prove it's theirs</b><span>Finders leave one detail out of the description and ask the owner to name it.</span></div></li>
+                    <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+                        <div><b>Close the loop</b><span>Mark a report as returned and it leaves the list, so nobody keeps searching for it.</span></div></li>
+                </ul>
+            </div>
         </div>
+    </section>
 
-        <div class="about-text">
-            <h2>About iFOUND</h2>
-            <p>
-                iFOUND is a smart Lost & Found platform created for busy public environments such as
-                train stations, metro stations, airports, and bus terminals. Every day, people lose
-                important items — wallets, cards, phones, bags — and others find them but have no way
-                to connect with the rightful owner.
-            </p>
-            <p>
-                iFOUND solves this problem by giving the public a simple, secure, and fast system
-                to report, search, and return lost belongings. Whether you found an item or lost one,
-                iFOUND helps bring items back to their owners efficiently.
-            </p>
+    <section class="cta-band">
+        <div class="container">
+            <div>
+                <h2>Found something?</h2>
+                <p>A photo, where and when. It takes about a minute.</p>
+            </div>
+            <a class="btn btn-amber" href="/pages/report.html?type=found">Report a found item</a>
         </div>
-    </div>
-</section>
+    </section>
+</main>
 
-<!-- WHY CHOOSE IFOUND -->
-<section id="why" class="why-section reveal">
-    <h2>Why Choose iFOUND?</h2>
-
-    <div class="why-container">
-        <div class="why-box reveal">
-            <img src="assets/icons/clock.svg" class="why-icon" alt="">
-            <h3>Fast & Efficient</h3>
-            <p>Submit or find lost item reports quickly with our clean and intuitive design.</p>
-        </div>
-
-        <div class="why-box reveal">
-            <img src="assets/icons/lock.svg" class="why-icon" alt="">
-            <h3>Secure & Private</h3>
-            <p>Communicate safely without exposing your personal information.</p>
-        </div>
-
-        <div class="why-box reveal">
-            <img src="assets/icons/community.svg" class="why-icon" alt="">
-            <h3>Built for Everyone</h3>
-            <p>Designed for public spaces like metro stations, terminals, and busy areas.</p>
-        </div>
-    </div>
-</section>
-
+<footer class="site-footer" id="site-footer"></footer>
+<nav class="tabbar" id="tabbar"></nav>
 </body>
 </html>

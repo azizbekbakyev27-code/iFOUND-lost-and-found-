@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Messages — iFOUND</title>
+    <meta name="theme-color" content="#1f0a2e">
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Overpass:wght@700;800&display=swap">
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/ui.js" defer></script>
+    <script src="/js/messages.js" defer></script>
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="page messages-page">
+    <div class="container">
+        <h1 class="sr-only">Messages</h1>
+        <div class="inbox" id="inbox">
+            <section class="inbox-list" aria-labelledby="list-title">
+                <h2 id="list-title">Messages</h2>
+                <div id="convo-list"><p class="muted small convo">Loading…</p></div>
+            </section>
+
+            <section class="thread" id="thread" aria-label="Conversation">
+                <div class="thread-empty" id="thread-empty">
+                    <div>
+                        <h3>Pick a conversation</h3>
+                        <p class="small">Your chats about lost and found items show up on the left.</p>
+                    </div>
+                </div>
+                <div class="thread-head" id="thread-head" hidden></div>
+                <div class="messages" id="message-list" hidden aria-live="polite"></div>
+                <form class="composer" id="composer" hidden>
+                    <label class="sr-only" for="body">Write a message</label>
+                    <textarea class="textarea" id="body" name="body" rows="1" maxlength="2000" placeholder="Write a message…" required></textarea>
+                    <button class="btn btn-primary" id="send" type="submit">Send</button>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+
+<nav class="tabbar" id="tabbar"></nav>
+</body>
+</html>

@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 3000;
 
 async function start() {
     const kind = await initDb();
-    const where = kind === "postgres" ? "PostgreSQL (DATABASE_URL)" : "local database in Backend/.data";
+    const where = kind === "postgres" ? "PostgreSQL (DATABASE_URL)" : "local PGlite database";
     createApp().listen(PORT, () => {
         console.log(`iFound server running on http://localhost:${PORT}  [${where}]`);
     });

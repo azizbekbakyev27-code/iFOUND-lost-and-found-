@@ -10,6 +10,7 @@ const STATUSES = ["open", "returned"];
 const text = (label, min, max) =>
     z.string({ error: `${label} is required.` })
         .trim()
+        .min(1, `${label} is required.`)
         .min(min, `${label} must be at least ${min} characters.`)
         .max(max, `${label} must be at most ${max} characters.`);
 
