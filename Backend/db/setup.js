@@ -1,33 +1,26 @@
 // ===== Create the database tables =====
 // Run with: npm run db:setup
-const fs = require("fs");
-const path = require("path");
-const pool = require("./pool");
+// The server also does this by itself on start, so you rarely need it.
+const { query, initDb, closeDb } = require("./index");
 
 async function setupDatabase() {
     try {
-        // 1. Read the SQL file into one big string
-        const schemaPath = path.join(__dirname, "schema.sql");
-        const schema = fs.readFileSync(schemaPath, "utf8");
+        const kind = await initDb();
+        console.log(`Schema applied (${kind === "postgres" ? "PostgreSQL from DATABASE_URL" : "local PGlite database"}).`);
 
-        // 2. Send it to the database
-        await pool.query(schema);
-        console.log("Schema applied.");
-
-        // 3. Ask the database to describe the table, to prove it worked
-        const result = await pool.query(`
-            SELECT column_name, data_type, is_nullable
+        const result = await query(`
+            SELECT table_name, count(*)::int AS columns
             FROM information_schema.columns
-            WHERE table_name = 'items'
-            ORDER BY ordinal_position
+            WHERE table_schema = 'public'
+            GROUP BY table_name
+            ORDER BY table_name
         `);
         console.table(result.rows);
     } catch (error) {
         console.error("Setup failed:", error.message);
         process.exitCode = 1;
     } finally {
-        // Always close the pool, or the script never ends
-        await pool.end();
+        await closeDb();
     }
 }
 
