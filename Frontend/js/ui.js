@@ -183,6 +183,7 @@ function renderFooter() {
                 <a href="/pages/browse.html?type=lost">Lost items</a>
                 <a href="/pages/report.html">Report an item</a>
                 <a href="/pages/help.html">Help &amp; safety</a>
+                <a href="/pages/help.html#contact">Contact</a>
             </nav>
             <span>Lost &amp; found for stations, metros and airports.</span>
         </div>`;
