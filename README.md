@@ -4,6 +4,38 @@ A lost-and-found website for busy public places: train stations, metros, airport
 terminals. People who find something report it, people who lost something search for it,
 and the two talk in a **private chat**, so nobody has to share a phone number or email.
 
+## Project history
+
+I started iFOUND as my **sophomore-year project**. In my **third year** I came back to it to
+turn it into a complete, working website.
+
+### Sophomore year: the first version
+
+- **Pages:** plain HTML, CSS and JavaScript: a landing page, log in and sign up, "report lost"
+  and "report found" forms, lists of recent reports, and an item page.
+- **Server:** a small Express server with routes for `/lost` and `/found`. It saved reports
+  in JSON files and photos in an `uploads` folder.
+- **Not finished:**
+  - Login only lived in the browser; there were no real accounts.
+  - Every report showed the reporter's phone number to everyone.
+  - The "report found" form sent empty data.
+  - Most of the code sat in a few large files.
+
+### Third year: what changed
+
+1. **Organized the project:** pages, styles, scripts and images each in their own folder,
+   and the server split into routes, middleware and database files.
+2. **A real database:** PostgreSQL (Neon online, or a built-in local database for
+   development) instead of JSON files.
+3. **Real accounts:** sign-up and login with hashed passwords and sessions, plus input checks,
+   safe photo uploads, rate limits and security headers.
+4. **Private messages:** owner and finder talk inside iFOUND, so phone numbers are no longer
+   shown. Also new: possible matches, "My reports", and "mark as returned".
+5. **A full redesign:** phone first, light and dark themes, and a new landing page.
+6. **Automated tests:** 16 API tests run with `npm test`.
+7. **Images I'm allowed to use:** the stock photos from the first version were replaced
+   with a free Unsplash photo and an illustration made for the project (see [Images](#images)).
+
 ## What it does
 
 - **Browse and search** found and lost items by words, place and category, without an account.
@@ -132,6 +164,19 @@ it on every request.
 - **Headers:** helmet sets them, including a content policy that only allows this site's own
   scripts.
 - **Privacy:** nobody else ever sees your email or full name.
+
+## Images
+
+Every image in the site is either made for this project or free to use:
+
+| File | What it is |
+|---|---|
+| `Frontend/assets/images/station-hero.jpg`, `station-hero-small.jpg` | Photo by [Alex Heuvink](https://unsplash.com/@heuvink) on [Unsplash](https://unsplash.com/photos/train-station-at-daytime-Yk7U1aYCPio), free to use under the [Unsplash License](https://unsplash.com/license) |
+| `Frontend/assets/images/report-illustration.jpg` | Illustration made with ChatGPT for this project |
+| `Frontend/assets/icons/favicon.svg` | The iFOUND icon, drawn in code |
+
+Photos people upload with their reports are stored by the server (`Backend/uploads`) and are
+not part of the repository.
 
 ## Going online (later)
 

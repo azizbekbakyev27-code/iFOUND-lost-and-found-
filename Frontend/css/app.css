@@ -433,7 +433,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .auth-art {
     position: relative; color: #fff;
-    background: var(--plum) url("../assets/images/hero-station-small.jpg") center / cover;
+    background: var(--plum) url("../assets/images/station-hero-small.jpg") 60% center / cover;
     display: flex; align-items: flex-end;
     padding: 48px;
 }
@@ -554,7 +554,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Landing ---------- */
 .hero {
     position: relative; color: #fff;
-    background: var(--plum) url("../assets/images/hero-station.jpg") center 60% / cover;
+    background: var(--plum) url("../assets/images/station-hero.jpg") center 55% / cover;
     margin-top: -4px;
 }
 .hero::before {
@@ -589,6 +589,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     .hero-search { flex-direction: column; background: transparent; box-shadow: none; padding: 0; }
     .hero-search .search { flex: none; background: #fff; border-radius: 12px; }
     .hero::before { background: linear-gradient(180deg, rgba(31, 10, 46, 0.7), rgba(31, 10, 46, 0.92)); }
+    .hero { background-image: url("../assets/images/station-hero-small.jpg"); }   /* lighter file for phones */
 }
 
 .band { padding-block: 64px; }
