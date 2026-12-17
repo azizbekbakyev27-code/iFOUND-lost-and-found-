@@ -1,4 +1,4 @@
-# iFOUND — Lost & found for stations
+# iFOUND — Lost & found for public places
 
 A lost-and-found website for busy public places: train stations, metros, airports and bus
 terminals. People who find something report it, people who lost something search for it,
