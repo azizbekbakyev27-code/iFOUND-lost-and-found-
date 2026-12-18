@@ -3,12 +3,12 @@
 // who started it. Nobody else can read it, and nobody's phone or email is ever shown.
 const express = require("express");
 const { query } = require("../db");
-const { requireLogin, requireVerified, shortName } = require("../middleware/auth");
+const { requireLogin, shortName } = require("../middleware/auth");
 const { photoUrl } = require("../middleware/upload");
 const { idSchema, messageSchema, validate } = require("../validation/schemas");
 
 const router = express.Router();
-router.use(requireLogin, requireVerified);
+router.use(requireLogin);
 
 // Returns the conversation only if this user is one of its two people
 async function loadConversation(rawId, user) {

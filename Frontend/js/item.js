@@ -31,14 +31,9 @@ function actionsHtml() {
     const tip = item.type === "found"
         ? "Think it's yours? The finder will ask you about a detail that isn't in the description."
         : "Found it? Ask the owner to describe something about it before you meet.";
-    let button;
-    if (!user) {
-        button = `<a class="btn btn-amber" href="${loginUrl()}">${icon("chat")}Log in to message the ${otherSide}</a>`;
-    } else if (!user.email_verified) {
-        button = `<a class="btn btn-amber" href="${verifyUrl()}">${icon("chat")}Confirm your email to message the ${otherSide}</a>`;
-    } else {
-        button = `<button class="btn btn-amber" data-action="message">${icon("chat")}Message the ${otherSide}</button>`;
-    }
+    const button = user
+        ? `<button class="btn btn-amber" data-action="message">${icon("chat")}Message the ${otherSide}</button>`
+        : `<a class="btn btn-amber" href="${loginUrl()}">${icon("chat")}Log in to message the ${otherSide}</a>`;
     return `
         <div class="action-row">${button}</div>
         <div class="notice">${icon("shield")}<span>${escapeHtml(tip)} Meet somewhere public, like the station's information desk. Your phone number is never shown.</span></div>`;

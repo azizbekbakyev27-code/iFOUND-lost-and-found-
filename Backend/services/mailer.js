@@ -20,7 +20,7 @@ function checkEmailSettings() {
         throw new Error("BREVO_API_KEY is set but EMAIL_FROM is missing. Add the sender address you confirmed in Brevo to .env.");
     }
     if (mode === "console" && process.env.NODE_ENV === "production") {
-        throw new Error("BREVO_API_KEY is missing. The real site must be able to send verification emails.");
+        throw new Error("BREVO_API_KEY is missing. The real site must be able to send password reset emails.");
     }
     return mode === "brevo"
         ? `sent with Brevo from ${process.env.EMAIL_FROM}`

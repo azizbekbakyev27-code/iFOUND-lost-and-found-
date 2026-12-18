@@ -36,10 +36,6 @@ async function apiRequest(method, path, body) {
     } catch {
         data = null;
     }
-    // Something that needs a confirmed email: go to the code page, then come back here
-    if (response.status === 403 && data && data.code === "EMAIL_NOT_VERIFIED") {
-        location.assign("/pages/verify.html?next=" + encodeURIComponent(location.pathname + location.search));
-    }
     if (!response.ok) throw new ApiError(response.status, data);
     return data;
 }
