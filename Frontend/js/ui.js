@@ -189,10 +189,8 @@ function renderFooter() {
         </div>`;
 }
 
-let emailDelivery = "email";   // "console" in development: codes are printed in the server terminal
-
 async function refreshUnread() {
-    if (!currentUser || !currentUser.email_verified) return;
+    if (!currentUser) return;
     try {
         const { count } = await api.get("/me/unread");
         document.querySelectorAll("[data-unread]").forEach(badge => {
@@ -204,25 +202,11 @@ async function refreshUnread() {
     }
 }
 
-// A strip under the header for people who haven't confirmed their email yet
-function renderVerifyBanner() {
-    if (!currentUser || currentUser.email_verified || location.pathname === "/pages/verify.html") return;
-    const header = document.getElementById("site-header");
-    if (!header || document.querySelector(".verify-banner")) return;
-    header.insertAdjacentHTML("afterend", `
-        <div class="verify-banner" role="status">
-            <div class="container">
-                ${icon("info")}
-                <span>Confirm your email to report items and send messages. We sent a code to <b>${escapeHtml(currentUser.email)}</b>.</span>
-                <a class="btn btn-amber btn-small" href="${verifyUrl()}">Enter the code</a>
-            </div>
-        </div>`);
-}
+let emailDelivery = "email";   // "console" in development: reset codes are printed in the server terminal
 
 // Every page starts with this. Returns the logged-in user, or null.
 // With requireLogin, visitors are sent to the login page and come back afterwards.
-// With requireVerified, people who haven't confirmed their email go to the code page first.
-async function initPage({ active = "", requireLogin = false, requireVerified = false } = {}) {
+async function initPage({ active = "", requireLogin = false } = {}) {
     try {
         const me = await api.get("/auth/me");
         currentUser = me.user;
@@ -233,15 +217,10 @@ async function initPage({ active = "", requireLogin = false, requireVerified = f
     renderHeader(currentUser, active);
     renderTabbar(currentUser, active);
     renderFooter();
-    renderVerifyBanner();
 
-    if ((requireLogin || requireVerified) && !currentUser) {
-        location.replace(loginUrl());
+    if (requireLogin && !currentUser) {
+        location.replace("/pages/login.html?next=" + encodeURIComponent(location.pathname + location.search));
         return new Promise(() => {});   // the page stops here while the browser leaves
-    }
-    if (requireVerified && !currentUser.email_verified) {
-        location.replace(verifyUrl());
-        return new Promise(() => {});
     }
     if (currentUser) {
         refreshUnread();
@@ -252,10 +231,6 @@ async function initPage({ active = "", requireLogin = false, requireVerified = f
 
 function loginUrl() {
     return "/pages/login.html?next=" + encodeURIComponent(location.pathname + location.search);
-}
-
-function verifyUrl(next = location.pathname + location.search) {
-    return "/pages/verify.html?next=" + encodeURIComponent(next);
 }
 
 // Only allow coming back to a page on this site

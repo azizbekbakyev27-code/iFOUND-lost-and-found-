@@ -757,12 +757,8 @@ dialog.confirm .form-actions { justify-content: flex-end; }
 .not-found .code { font: 800 5rem/1 var(--font-display); color: var(--brand); }
 .not-found p { color: var(--muted); margin: 10px 0 24px; }
 
-/* ---------- Email verification ---------- */
-.verify-banner { background: var(--lost-bg); border-bottom: 1px solid var(--line); color: var(--ink); }
-.verify-banner .container { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-block: 10px; font-size: 0.92rem; }
-.verify-banner svg { width: 20px; height: 20px; color: var(--lost); flex: none; }
-.verify-banner span { flex: 1 1 260px; }
-.verify-banner b { overflow-wrap: anywhere; }
+/* ---------- Forgot password ---------- */
+.forgot-link { align-self: flex-end; font-weight: 600; }
 .code-input {
     font: 700 1.7rem/1 var(--font-display);
     letter-spacing: 0.45em; text-align: center;
@@ -770,7 +766,8 @@ dialog.confirm .form-actions { justify-content: flex-end; }
     font-variant-numeric: tabular-nums;
 }
 .code-input::placeholder { color: var(--line-strong); }
-.verify-help { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; color: var(--muted); font-size: 0.92rem; }
-.verify-help p { flex-basis: 100%; }
+.code-help { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; color: var(--muted); font-size: 0.92rem; }
+.code-help p { flex-basis: 100%; }
+.code-help #change-email { flex-basis: 100%; text-align: left; }
 .link-button[disabled] { color: var(--muted); cursor: not-allowed; text-decoration: none; }
 #dev-note { margin-bottom: 18px; }

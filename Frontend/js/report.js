@@ -106,7 +106,7 @@ function fillForm(item) {
 }
 
 async function setUpReport() {
-    await initPage({ active: "report", requireLogin: true, requireVerified: true });
+    await initPage({ active: "report", requireLogin: true });
 
     const form = document.getElementById("report-form");
     const submit = document.getElementById("submit");

@@ -12,7 +12,7 @@ async function start() {
     const server = createApp().listen(PORT, () => {
         console.log(`iFound server running on http://localhost:${PORT}`);
         console.log(`Using the ${describeDatabase(kind)}`);
-        console.log(`Verification emails are ${emails}`);
+        console.log(`Password reset emails are ${emails}`);
     });
 
     // Ctrl+C (or a restart by --watch): close the database properly before leaving

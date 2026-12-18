@@ -26,19 +26,34 @@ const pastDate = z.string({ error: "Date is required." })
         return value < tomorrow;   // one day of slack for time zones
     }, "The date can't be in the future.");
 
+const email = z.string({ error: "Email is required." }).trim().toLowerCase()
+    .max(200, "Email is too long.")
+    .pipe(z.email("Enter a valid email address."));
+
+const newPassword = z.string({ error: "Password is required." })
+    .min(8, "Password must be at least 8 characters.")
+    .max(200, "Password is too long.");
+
 const signupSchema = z.object({
     name: text("Name", 2, 60),
-    email: z.string({ error: "Email is required." }).trim().toLowerCase()
-        .max(200, "Email is too long.")
-        .pipe(z.email("Enter a valid email address.")),
-    password: z.string({ error: "Password is required." })
-        .min(8, "Password must be at least 8 characters.")
-        .max(200, "Password is too long.")
+    email,
+    password: newPassword
 });
 
 const loginSchema = z.object({
     email: z.string({ error: "Email is required." }).trim().toLowerCase().min(1, "Email is required."),
     password: z.string({ error: "Password is required." }).min(1, "Password is required.")
+});
+
+const forgotPasswordSchema = z.object({ email });
+
+// The 6-digit code from the email; a pasted "123 456" works too
+const resetPasswordSchema = z.object({
+    email,
+    code: z.string({ error: "Enter the 6-digit code." })
+        .transform(value => value.replace(/\s+/g, ""))
+        .pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code from the email.")),
+    password: newPassword
 });
 
 const itemFields = {
@@ -71,12 +86,6 @@ const listQuerySchema = z.object({
     page: z.coerce.number().int().min(1).max(1000).default(1)
 });
 
-const verifyCodeSchema = z.object({
-    code: z.string({ error: "Enter the 6-digit code." })
-        .transform(value => value.replace(/\s+/g, ""))
-        .pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code from the email."))
-});
-
 const messageSchema = z.object({
     body: text("Message", 1, 2000)
 });
@@ -98,6 +107,6 @@ function validate(schema, input) {
 
 module.exports = {
     CATEGORIES, TYPES, STATUSES,
-    signupSchema, loginSchema, createItemSchema, updateItemSchema,
-    listQuerySchema, messageSchema, verifyCodeSchema, idSchema, validate
+    signupSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema,
+    createItemSchema, updateItemSchema, listQuerySchema, messageSchema, idSchema, validate
 };

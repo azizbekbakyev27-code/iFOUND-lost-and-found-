@@ -8,7 +8,7 @@ async function loadUser(req, res, next) {
     if (!userId) return next();
 
     const result = await query(
-        "SELECT id, name, email, is_admin, email_verified_at IS NOT NULL AS email_verified FROM users WHERE id = $1",
+        "SELECT id, name, email, is_admin FROM users WHERE id = $1",
         [userId]
     );
     if (result.rows[0]) {
@@ -27,15 +27,6 @@ function requireLogin(req, res, next) {
     next();
 }
 
-// Put this after requireLogin on anything that needs a confirmed email
-// (reporting items, messaging). Fake email addresses never get past it.
-function requireVerified(req, res, next) {
-    if (!req.user.email_verified) {
-        return res.status(403).json({ error: "Please confirm your email first.", code: "EMAIL_NOT_VERIFIED" });
-    }
-    next();
-}
-
 // "Sam Rivera" -> "Sam R." : the only part of a name other people see
 function shortName(fullName) {
     const parts = String(fullName || "").trim().split(/\s+/).filter(Boolean);
@@ -44,4 +35,4 @@ function shortName(fullName) {
     return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
 }
 
-module.exports = { loadUser, requireLogin, requireVerified, shortName };
+module.exports = { loadUser, requireLogin, shortName };
