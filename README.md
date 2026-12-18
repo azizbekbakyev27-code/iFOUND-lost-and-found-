@@ -28,11 +28,12 @@ turn it into a complete, working website.
 2. **A real database:** PostgreSQL (Neon online, or a built-in local database for
    development) instead of JSON files.
 3. **Real accounts:** sign-up and login with hashed passwords and sessions, plus input checks,
-   safe photo uploads, rate limits and security headers.
+   safe photo uploads, rate limits and security headers. New accounts confirm their email
+   with a 6-digit code, so fake addresses can't report items or send messages.
 4. **Private messages:** owner and finder talk inside iFOUND, so phone numbers are no longer
    shown. Also new: possible matches, "My reports", and "mark as returned".
 5. **A full redesign:** phone first, light and dark themes, and a new landing page.
-6. **Automated tests:** 16 API tests run with `npm test`.
+6. **Automated tests:** 17 API tests run with `npm test`.
 7. **Images I'm allowed to use:** the stock photos from the first version were replaced
    with a free Unsplash photo, and the landing page now shows a preview of a real iFOUND chat,
    built in HTML and CSS (see [Images](#images)).
@@ -42,6 +43,8 @@ turn it into a complete, working website.
 - **Browse and search** found and lost items by words, place and category, without an account.
 - **Accounts**: sign up, log in and log out. Passwords are stored as bcrypt hashes, and
   sessions are kept in the database.
+- **Email confirmation**: after signing up, people get a 6-digit code by email (sent with
+  Brevo). Until they enter it they can browse, but not report items or send messages.
 - **Report** a lost or found item, with an optional photo (JPG, PNG, WEBP or GIF, up to 5 MB).
 - **Possible matches**: on your own report, see open reports from the other list with the
   same category, place or title words.
@@ -81,6 +84,9 @@ Copy `Backend/.env.example` to `Backend/.env` and fill in:
 | `SESSION_SECRET` | Long random text that signs the login cookie. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Required in production. |
 | `DATABASE_URL` | **Optional.** Leave empty for the local database. To use **Neon**: Neon → your project → Connect → copy the connection string, and change `sslmode=require` to `sslmode=verify-full`. |
 | `PGLITE_DIR` | **Optional.** A different folder for the local database. Never pick a OneDrive or Dropbox folder. |
+| `BREVO_API_KEY` | Sends the email codes through [Brevo](https://www.brevo.com). **Optional on your computer:** without it, the code is printed in the terminal where the server runs. **Required online.** |
+| `EMAIL_FROM` | The sender address you confirmed in Brevo (Senders). Needed with `BREVO_API_KEY`. |
+| `EMAIL_FROM_NAME` | The sender name people see, `iFOUND` by default. |
 
 If your Neon database still has the first test `items` table from Phase 1, the server stops
 with a message telling you to run `npm run db:reset -- --yes` once.
@@ -91,7 +97,7 @@ with a message telling you to run `npm run db:reset -- --yes` once.
 |---|---|
 | `npm run dev` | Starts the server and restarts it whenever you save a file |
 | `npm start` | Starts the server (used in production) |
-| `npm test` | Runs the 16 API tests on a fresh in-memory database |
+| `npm test` | Runs the 17 API tests on a fresh in-memory database |
 | `npm run db:check` | Checks the database connection |
 | `npm run db:setup` | Creates the tables (the server also does this on start) |
 | `npm run db:reset -- --yes` | **Deletes everything** and creates empty tables (development only) |
@@ -104,15 +110,16 @@ Lost-and-Found-/
 │   ├── server.js               prepares the database, then starts the app
 │   ├── app.js                  builds the app: security headers, sessions, routes, pages
 │   ├── db/
-│   │   ├── schema.sql          users, items, conversations, messages, sessions
+│   │   ├── schema.sql          users, items, conversations, messages, sessions, email codes
 │   │   ├── index.js            query(): Neon via "pg", or PGlite when DATABASE_URL is empty
 │   │   ├── session-store.js    keeps login sessions in the database
 │   │   └── check.js / setup.js / reset.js
 │   ├── routes/
-│   │   ├── auth.js             /api/auth/...           sign up, log in, log out, me
+│   │   ├── auth.js             /api/auth/...           sign up, log in, email codes, me
 │   │   ├── items.js            /api/items/...          browse, report, edit, delete, matches
 │   │   ├── me.js               /api/me/...             my reports, unread count
 │   │   └── conversations.js    /api/conversations/...  private chats
+│   ├── services/               sending emails (Brevo) and checking email codes
 │   ├── middleware/             who is logged in, photo uploads, errors
 │   ├── validation/schemas.js   input rules (zod)
 │   └── tests/api.test.js       node:test + supertest
@@ -120,7 +127,7 @@ Lost-and-Found-/
 └── Frontend/                   plain HTML, CSS and JavaScript, no build step
     ├── index.html              landing page
     ├── 404.html
-    ├── pages/                  browse, item, report, messages, my-reports, login, signup, help
+    ├── pages/                  browse, item, report, messages, my-reports, login, signup, verify, help
     ├── css/app.css             the whole design system (light and dark)
     ├── js/
     │   ├── api.js              talks to /api
@@ -132,14 +139,17 @@ Lost-and-Found-/
 ### API
 
 All JSON, all under `/api`. "Owner" means the person who posted the item, and the server checks
-it on every request.
+it on every request. Everything except browsing, `/auth/*` and `/me/*` also needs a confirmed
+email; otherwise the answer is `403` with `code: "EMAIL_NOT_VERIFIED"`.
 
 | Method | Path | Who | Does |
 |---|---|---|---|
-| POST | `/auth/signup` | anyone | Create an account and log in |
+| POST | `/auth/signup` | anyone | Create an account, log in, and email a 6-digit code |
 | POST | `/auth/login` | anyone | Log in (rate limited) |
 | POST | `/auth/logout` | member | Log out |
-| GET | `/auth/me` | anyone | The logged-in user, or `null` |
+| POST | `/auth/verify-email` | member | Confirm the email with `{ code }` (5 tries per code) |
+| POST | `/auth/resend-code` | member | Email a new code (at most once a minute) |
+| GET | `/auth/me` | anyone | The logged-in user (with `email_verified`), or `null` |
 | GET | `/items?type=found&q=&category=&status=open&page=1` | anyone | Search, 12 per page |
 | GET | `/items/:id` | anyone | One item |
 | POST | `/items` | member | Report an item (form with optional `photo`) |
@@ -157,6 +167,8 @@ it on every request.
 ### Security in short
 
 - **Passwords:** bcrypt hashes only. A wrong email and a wrong password give the same answer.
+- **Email codes:** 6 random digits, stored only as a hash, valid for 15 minutes, 5 wrong tries
+  per code, a new one at most once a minute.
 - **Sessions:** a new session id on login; cookies are `httpOnly` and `SameSite=Lax`, and
   `Secure` in production.
 - **Database:** every query uses `$1, $2` placeholders, never glued strings.
@@ -180,7 +192,7 @@ not part of the repository.
 
 ## Going online (later)
 
-The app is ready for a host like Render: set `NODE_ENV=production`, `SESSION_SECRET` and a
-Neon `DATABASE_URL`, with `Backend` as the root folder and `npm start` as the start command.
+The app is ready for a host like Render: set `NODE_ENV=production`, `SESSION_SECRET`, a
+Neon `DATABASE_URL`, and `BREVO_API_KEY` + `EMAIL_FROM` (the server won't start online without them), with `Backend` as the root folder and `npm start` as the start command.
 One thing to change first: free hosts wipe their disk on every restart, so uploaded photos
 should move to a storage service such as Cloudinary (see the build plan).

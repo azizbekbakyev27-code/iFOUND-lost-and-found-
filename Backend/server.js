@@ -2,14 +2,17 @@
 // Prepares the database, then starts the app from app.js.
 const { createApp } = require("./app");
 const { initDb, closeDb, describeDatabase } = require("./db");
+const { checkEmailSettings } = require("./services/mailer");
 
 const PORT = process.env.PORT || 3000;
 
 async function start() {
+    const emails = checkEmailSettings();
     const kind = await initDb();
     const server = createApp().listen(PORT, () => {
         console.log(`iFound server running on http://localhost:${PORT}`);
         console.log(`Using the ${describeDatabase(kind)}`);
+        console.log(`Verification emails are ${emails}`);
     });
 
     // Ctrl+C (or a restart by --watch): close the database properly before leaving

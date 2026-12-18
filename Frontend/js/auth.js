@@ -10,7 +10,7 @@ async function setUpAuthPage() {
 
     // Already logged in? No need to be here.
     if (user) {
-        location.replace(next);
+        location.replace(user.email_verified ? next : verifyUrl(next));
         return;
     }
 
@@ -37,8 +37,8 @@ async function setUpAuthPage() {
 
         const body = Object.fromEntries(new FormData(form));
         try {
-            await api.post(mode === "signup" ? "/auth/signup" : "/auth/login", body);
-            location.assign(next);
+            const result = await api.post(mode === "signup" ? "/auth/signup" : "/auth/login", body);
+            location.assign(result.user.email_verified ? next : verifyUrl(next));
         } catch (error) {
             showFormErrors(form, error);
             setBusy(button, false);

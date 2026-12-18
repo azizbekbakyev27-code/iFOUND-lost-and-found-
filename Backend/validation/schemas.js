@@ -71,6 +71,12 @@ const listQuerySchema = z.object({
     page: z.coerce.number().int().min(1).max(1000).default(1)
 });
 
+const verifyCodeSchema = z.object({
+    code: z.string({ error: "Enter the 6-digit code." })
+        .transform(value => value.replace(/\s+/g, ""))
+        .pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code from the email."))
+});
+
 const messageSchema = z.object({
     body: text("Message", 1, 2000)
 });
@@ -93,5 +99,5 @@ function validate(schema, input) {
 module.exports = {
     CATEGORIES, TYPES, STATUSES,
     signupSchema, loginSchema, createItemSchema, updateItemSchema,
-    listQuerySchema, messageSchema, idSchema, validate
+    listQuerySchema, messageSchema, verifyCodeSchema, idSchema, validate
 };

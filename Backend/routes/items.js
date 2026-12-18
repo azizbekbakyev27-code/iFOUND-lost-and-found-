@@ -1,7 +1,7 @@
 // ===== Lost and found reports: /api/items/... =====
 const express = require("express");
 const { query } = require("../db");
-const { requireLogin, shortName } = require("../middleware/auth");
+const { requireLogin, requireVerified, shortName } = require("../middleware/auth");
 const { upload, removePhoto, photoUrl } = require("../middleware/upload");
 const {
     createItemSchema, updateItemSchema, listQuerySchema, idSchema, validate
@@ -109,7 +109,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // POST /api/items  (a form with an optional photo)
-router.post("/", requireLogin, upload.single("photo"), async (req, res) => {
+router.post("/", requireLogin, requireVerified, upload.single("photo"), async (req, res) => {
     const photo = req.file ? req.file.filename : null;
     const { data, error } = validate(createItemSchema, req.body);
     if (error) {
@@ -129,7 +129,7 @@ router.post("/", requireLogin, upload.single("photo"), async (req, res) => {
 });
 
 // PATCH /api/items/:id  (owner only: edit fields, change photo, mark returned)
-router.patch("/:id", requireLogin, upload.single("photo"), async (req, res) => {
+router.patch("/:id", requireLogin, requireVerified, upload.single("photo"), async (req, res) => {
     const newPhoto = req.file ? req.file.filename : null;
     const reject = (status, body) => {
         removePhoto(newPhoto);
@@ -176,7 +176,7 @@ router.patch("/:id", requireLogin, upload.single("photo"), async (req, res) => {
 });
 
 // DELETE /api/items/:id  (owner, or an admin removing spam)
-router.delete("/:id", requireLogin, async (req, res) => {
+router.delete("/:id", requireLogin, requireVerified, async (req, res) => {
     const id = parseId(req, res);
     if (id === null) return;
     const row = await findItem(id);
@@ -191,7 +191,7 @@ router.delete("/:id", requireLogin, async (req, res) => {
 });
 
 // GET /api/items/:id/matches  (owner only: open reports from the other list that look similar)
-router.get("/:id/matches", requireLogin, async (req, res) => {
+router.get("/:id/matches", requireLogin, requireVerified, async (req, res) => {
     const id = parseId(req, res);
     if (id === null) return;
     const row = await findItem(id);
@@ -229,7 +229,7 @@ router.get("/:id/matches", requireLogin, async (req, res) => {
 });
 
 // POST /api/items/:id/conversations  -> open (or reuse) a private chat with the reporter
-router.post("/:id/conversations", requireLogin, async (req, res) => {
+router.post("/:id/conversations", requireLogin, requireVerified, async (req, res) => {
     const id = parseId(req, res);
     if (id === null) return;
     const row = await findItem(id);

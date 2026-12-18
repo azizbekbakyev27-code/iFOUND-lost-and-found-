@@ -5,7 +5,7 @@ const path = require("path");
 const { query, initDb, closeDb } = require("./index");
 const { UPLOADS_DIR } = require("../middleware/upload");
 
-const TABLES = ["messages", "conversations", "items", "sessions", "users"];
+const TABLES = ["messages", "conversations", "items", "sessions", "email_codes", "users"];
 
 async function resetDatabase() {
     if (!process.argv.includes("--yes")) {

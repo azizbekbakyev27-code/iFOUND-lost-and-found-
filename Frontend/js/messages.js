@@ -226,7 +226,7 @@ function setUpComposer() {
 }
 
 async function setUpMessages() {
-    await initPage({ active: "messages", requireLogin: true });
+    await initPage({ active: "messages", requireLogin: true, requireVerified: true });
     setUpComposer();
     await loadList();
     routeFromAddress();
