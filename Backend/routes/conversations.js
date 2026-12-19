@@ -5,6 +5,7 @@ const express = require("express");
 const { query } = require("../db");
 const { requireLogin, shortName } = require("../middleware/auth");
 const { photoUrl } = require("../middleware/upload");
+const { messageLimiter } = require("../middleware/limits");
 const { idSchema, messageSchema, validate } = require("../validation/schemas");
 
 const router = express.Router();
@@ -121,7 +122,7 @@ router.get("/:id/messages", async (req, res) => {
 });
 
 // POST /api/conversations/:id/messages  { body }
-router.post("/:id/messages", async (req, res) => {
+router.post("/:id/messages", messageLimiter, async (req, res) => {
     const row = await loadConversation(req.params.id, req.user);
     if (!row) return res.status(404).json({ error: "Conversation not found." });
 

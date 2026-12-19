@@ -33,7 +33,7 @@ turn it into a complete, working website.
 4. **Private messages:** owner and finder talk inside iFOUND, so phone numbers are no longer
    shown. Also new: possible matches, "My reports", and "mark as returned".
 5. **A full redesign:** phone first, light and dark themes, and a new landing page.
-6. **Automated tests:** 18 API tests run with `npm test`.
+6. **Automated tests:** 21 API tests run with `npm test`.
 7. **Images I'm allowed to use:** the stock photos from the first version were replaced
    with a free Unsplash photo, and the landing page now shows a preview of a real iFOUND chat,
    built in HTML and CSS (see [Images](#images)).
@@ -99,7 +99,7 @@ with a message telling you to run `npm run db:reset -- --yes` once.
 |---|---|
 | `npm run dev` | Starts the server and restarts it whenever you save a file |
 | `npm start` | Starts the server (used in production) |
-| `npm test` | Runs the 18 API tests on a fresh in-memory database |
+| `npm test` | Runs the 21 API tests on a fresh in-memory database |
 | `npm run db:check` | Checks the database connection |
 | `npm run db:setup` | Creates the tables (the server also does this on start) |
 | `npm run db:reset -- --yes` | **Deletes everything** and creates empty tables (development only) |
@@ -122,7 +122,7 @@ Lost-and-Found-/
 │   │   ├── me.js               /api/me/...             my reports, unread count
 │   │   └── conversations.js    /api/conversations/...  private chats
 │   ├── services/               email domain check, sending emails (Brevo), reset codes
-│   ├── middleware/             who is logged in, photo uploads, errors
+│   ├── middleware/             who is logged in, photo uploads, spam limits, errors
 │   ├── validation/schemas.js   input rules (zod)
 │   └── tests/api.test.js       node:test + supertest
 │
@@ -174,7 +174,11 @@ it on every request.
   `Secure` in production.
 - **Database:** every query uses `$1, $2` placeholders, never glued strings.
 - **Input:** every form and query string is checked with zod on the server.
-- **Uploads:** images only, 5 MB at most, saved under a random name chosen by the server.
+- **Uploads:** images only, 5 MB at most, saved under a random name chosen by the server. Only a
+  clean copy is kept, made with [sharp](https://sharp.pixelplumbing.com): hidden details such as
+  the GPS location in phone photos are removed.
+- **Spam limits:** per account, 20 reports, 60 edits and 20 new chats an hour, and 60 messages
+  every 10 minutes.
 - **Headers:** helmet sets them, including a content policy that only allows this site's own
   scripts.
 - **Privacy:** nobody else ever sees your email or full name.

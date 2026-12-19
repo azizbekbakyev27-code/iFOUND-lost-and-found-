@@ -20,6 +20,7 @@ const UPLOADS = fs.mkdtempSync(path.join(os.tmpdir(), "ifound-uploads-"));
 process.env.UPLOADS_DIR = UPLOADS;
 
 const request = require("supertest");
+const sharp = require("sharp");
 const { createApp } = require("../app");
 const { initDb, closeDb, query } = require("../db");
 const { outbox } = require("../services/mailer");
@@ -241,6 +242,79 @@ test("a photo must be an image", async () => {
         .attach("photo", Buffer.from("not an image"), { filename: "notes.txt", contentType: "text/plain" });
     assert.equal(res.status, 400);
     assert.ok(res.body.fields.photo);
+});
+
+test("a file that only claims to be an image is refused", async () => {
+    const before = fs.readdirSync(UPLOADS).length;
+    const res = await report(sam, WALLET_FOUND)
+        .attach("photo", Buffer.from("<script>alert(1)</script>"), { filename: "a.jpg", contentType: "image/jpeg" });
+    assert.equal(res.status, 400);
+    assert.ok(res.body.fields.photo);
+    assert.equal(fs.readdirSync(UPLOADS).length, before, "nothing is saved");
+});
+
+test("saved photos lose their GPS location, stay the right way up and keep their format", async () => {
+    const pat = await signUp("Pat Doe", "pat@example.test");
+    const upload = async (buffer, type) => {
+        const res = await report(pat, WALLET_LOST).attach("photo", buffer, { filename: "photo", contentType: type });
+        assert.equal(res.status, 201, JSON.stringify(res.body));
+        const url = res.body.item.photo_url;
+        const saved = fs.readFileSync(path.join(UPLOADS, path.basename(url)));
+        await pat.delete(`/api/items/${res.body.item.id}`).expect(204);
+        return { url, saved, meta: await sharp(saved).metadata() };
+    };
+    const blank = (width, height) => sharp({ create: { width, height, channels: 3, background: "red" } });
+
+    // Like a phone photo: lying on its side, with a location and the phone's name inside
+    const exif = { IFD0: { Model: "SecretPhone" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "41/1 18/1 0/1" } };
+    for (const format of ["jpeg", "png", "webp"]) {
+        const original = await blank(2400, 1200).withMetadata({ orientation: 6 }).withExifMerge(exif).toFormat(format).toBuffer();
+        assert.ok((await sharp(original).metadata()).exif, `${format}: the test photo really has hidden details`);
+        assert.ok(original.includes("SecretPhone"));
+
+        const { url, saved, meta } = await upload(original, `image/${format}`);
+        assert.equal(meta.exif, undefined, `${format}: hidden details are gone`);
+        assert.equal(saved.includes("SecretPhone"), false);
+        assert.equal(meta.format, format);
+        assert.ok(url.endsWith(format === "jpeg" ? ".jpg" : `.${format}`));
+        assert.deepEqual([meta.width, meta.height], [1000, 2000], "turned upright and scaled down");
+    }
+
+    // Moving GIFs keep moving
+    const frames = await Promise.all(["red", "blue"].map(background =>
+        sharp({ create: { width: 20, height: 10, channels: 3, background } }).png().toBuffer()));
+    const gif = await sharp(frames, { join: { animated: true } }).gif().toBuffer();
+    const animated = await upload(gif, "image/gif");
+    assert.equal(animated.meta.format, "gif");
+    assert.equal(animated.meta.pages, 2);
+});
+
+test("one account can't flood the site with reports or messages", async () => {
+    const spammer = await signUp("Spam Bot", "spam@example.test");
+    const ids = [];
+    for (let i = 0; i < 20; i++) {
+        const res = await report(spammer, { ...WALLET_LOST, title: `Spam ${i}` });
+        assert.equal(res.status, 201);
+        ids.push(res.body.item.id);
+    }
+    const blocked = await report(spammer, WALLET_LOST);
+    assert.equal(blocked.status, 429);
+    assert.match(blocked.body.error, /a lot of reports/);
+
+    // Only that account is slowed down, even on the same network
+    const other = await signUp("Nora", "nora@example.test");
+    const allowed = await report(other, WALLET_LOST);
+    assert.equal(allowed.status, 201);
+
+    const chat = await spammer.post(`/api/items/${allowed.body.item.id}/conversations`).expect(201);
+    const messages = `/api/conversations/${chat.body.conversation.id}/messages`;
+    for (let i = 0; i < 60; i++) await spammer.post(messages).send({ body: "buy now" }).expect(201);
+    await spammer.post(messages).send({ body: "buy now" }).expect(429);
+    await other.post(messages).send({ body: "Please stop." }).expect(201);
+
+    // Leave the lists as the next tests expect them
+    for (const id of ids) await spammer.delete(`/api/items/${id}`).expect(204);
+    await other.delete(`/api/items/${allowed.body.item.id}`).expect(204);
 });
 
 test("reporting a found item with a photo", async () => {
