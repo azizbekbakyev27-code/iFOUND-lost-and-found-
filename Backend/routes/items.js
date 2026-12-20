@@ -2,7 +2,8 @@
 const express = require("express");
 const { query } = require("../db");
 const { requireLogin, shortName } = require("../middleware/auth");
-const { upload, removePhoto, photoUrl } = require("../middleware/upload");
+const { receivePhoto, removePhoto, photoUrl } = require("../middleware/upload");
+const { reportLimiter, editLimiter, chatLimiter } = require("../middleware/limits");
 const {
     createItemSchema, updateItemSchema, listQuerySchema, idSchema, validate
 } = require("../validation/schemas");
@@ -109,7 +110,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // POST /api/items  (a form with an optional photo)
-router.post("/", requireLogin, upload.single("photo"), async (req, res) => {
+router.post("/", requireLogin, reportLimiter, receivePhoto, async (req, res) => {
     const photo = req.file ? req.file.filename : null;
     const { data, error } = validate(createItemSchema, req.body);
     if (error) {
@@ -129,7 +130,7 @@ router.post("/", requireLogin, upload.single("photo"), async (req, res) => {
 });
 
 // PATCH /api/items/:id  (owner only: edit fields, change photo, mark returned)
-router.patch("/:id", requireLogin, upload.single("photo"), async (req, res) => {
+router.patch("/:id", requireLogin, editLimiter, receivePhoto, async (req, res) => {
     const newPhoto = req.file ? req.file.filename : null;
     const reject = (status, body) => {
         removePhoto(newPhoto);
@@ -229,7 +230,7 @@ router.get("/:id/matches", requireLogin, async (req, res) => {
 });
 
 // POST /api/items/:id/conversations  -> open (or reuse) a private chat with the reporter
-router.post("/:id/conversations", requireLogin, async (req, res) => {
+router.post("/:id/conversations", requireLogin, chatLimiter, async (req, res) => {
     const id = parseId(req, res);
     if (id === null) return;
     const row = await findItem(id);
