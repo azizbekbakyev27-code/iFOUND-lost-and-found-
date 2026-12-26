@@ -64,7 +64,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000**. Stop the server with **Ctrl + C**.
+Open **http://localhost:3000**.
 
 The commands work from the project folder or from `Backend`. The project folder's
 `package.json` passes them on to `Backend`, where the app lives.
